@@ -370,6 +370,7 @@ Your Mac adds a lock of its own:
 | Of somebody who can push to the repository | Runs it |
 | Of a pull request from a fork, and GitHub asks you about each one | Runs it after your yes |
 | Of a pull request from a fork, and GitHub does not ask about all | Leaves it on GitHub |
+| Of a pull request from a fork that was in line before GitHub began to ask | Leaves it on GitHub. If you trust its code, cancel the run and run it again |
 | Of `pull_request_target` from a fork | Never runs it, because GitHub [does not ask](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks) about it |
 
 **Dismiss** puts the note about a public repository away. The lock stays: jobs from forks
@@ -585,7 +586,7 @@ engine yet. Jobs wait until you do. With a second Mac, update both. If you built
 yourself, run `git pull` and `./scripts/install.sh`.
 
 The app does not look for new versions. To hear of them, press **Watch** at the top of
-the repository, then **Custom** and **Releases**.
+the repository, then **Custom**, tick **Releases** and press **Apply**.
 
 **Uninstall** in three steps:
 

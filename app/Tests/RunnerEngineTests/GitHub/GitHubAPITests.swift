@@ -304,12 +304,12 @@ private func run(_ id: Int) -> String { #"{"id":\#(id),"repository":{"id":7,"pri
 
 /// The fields are the ones that GitHub sent for vercel/next.js.
 @Test func aRunFromAForkIsNotLikeOneOfTheRepository() async throws {
-    let open = #""repository":{"id":7,"private":false}"#
+    let open = #""repository":{"id":7,"private":false}"#, start = try Date("2027-01-15T08:00:00Z", strategy: .iso8601)
     let runs: [(String, QueuedJob.Origin)] = [
         (#""event":"push","head_repository":{"id":7},\#(open)"#, .inside),
         (#""event":"pull_request","head_repository":{"id":7},\#(open)"#, .inside),
-        (#""event":"pull_request","head_repository":{"id":8},\#(open)"#, .fork),
-        (#""event":"pull_request","head_repository":null,\#(open)"#, .fork),
+        (#""event":"pull_request","run_started_at":"2027-01-15T08:00:00Z","head_repository":{"id":8},\#(open)"#, .fork(startedAt: start)),
+        (#""event":"pull_request","head_repository":null,\#(open)"#, .fork(startedAt: .distantPast)),
         (#""event":"pull_request_target","head_repository":{"id":8},\#(open)"#, .forkUnasked),
         (#""event":"workflow_run","head_repository":{"id":8},\#(open)"#, .forkUnasked),
         (#""event":"pull_request","head_repository":{"id":8},"repository":{"id":7,"private":true}"#, .inside),

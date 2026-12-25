@@ -69,6 +69,7 @@ actor TokenChecks {
                     audiences[repo.fullName] = access.audience
                     expiry = access.tokenExpiresAt ?? expiry
                     if let permission = access.lacks { throw GitHubError.lacks(Lack(permission: permission, repo: repo.fullName)) }
+                    try store.noteApproval(in: repo.id, isAsked: access.audience == .approved, at: clock.now)
                 } catch let error as GitHubError where error.isAboutOneRepo {
                     if failure == nil || failure?.lack == nil && error.lack != nil { failure = error }
                 }
@@ -113,6 +114,7 @@ actor TokenChecks {
     func requireApproval(in repo: RepoRow, token id: TokenRow.ID) async throws {
         try await github.requireApproval(in: repo.fullName, token: try await secrets.secret(of: id))
         audiences[repo.fullName] = .approved
+        try store.noteApproval(in: repo.id, isAsked: true, at: clock.now)
     }
 
     /// The repositories in which a token may set up a runner. Throws a

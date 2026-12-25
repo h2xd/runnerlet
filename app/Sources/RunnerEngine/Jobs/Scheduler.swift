@@ -440,10 +440,10 @@ actor Scheduler {
         var lines: [Line] = []
         for repo in taking[first...] + taking[..<first] {
             guard let token = await secret(of: repo) else { continue }
-            let (queued, outside): ([QueuedJob], [QueuedJob])
+            let (queued, isAsked): ([QueuedJob], Bool?)
             do {
                 queued = try await github.queuedJobs(of: repo.fullName, token: token)
-                outside = try await unapproved(queued, of: repo, token: token)
+                isAsked = queued.contains { $0.origin.isFork } ? try await github.requiresApproval(in: repo.fullName, token: token) : nil
             } catch {
                 try await githubFailed(for: repo, error)
                 continue
@@ -451,12 +451,15 @@ actor Scheduler {
             troubles.worked(.github)
             troubles.worked(.repo(repo.id))
             noteCrashes(among: queued, of: repo)
+            let approvalSince = try isAsked.flatMap { try store.noteApproval(in: repo.id, isAsked: $0, at: clock.now) }
+            let outside = queued.filter { !$0.isAllowed(approvalSince: approvalSince) }
             let asked: [Asked] = try queued.filter { !outside.contains($0) }.compactMap { job in
                 try ImageRequest(job.labels, repoLabel: repo.label).flatMap { try needsVM(job, of: repo) ? Asked(job, $0) : nil }
             }
             let sorting = await JobSorting(asked, outside: outside, of: repo.fullName, settings, hold: hold)
             if hold != nil { held[repo.id] = sorting.held }
-            noteRule(sorting, of: repo)
+            let early = approvalSince == nil ? 0 : outside.count { $0.origin.isFork && ImageRequest($0.labels, repoLabel: repo.label) != nil }
+            noteRule(sorting, early: early, of: repo)
             let wanted = sorting.open
             if !wanted.isEmpty, built == nil {
                 do {
@@ -541,18 +544,10 @@ actor Scheduler {
         troubles.failed(.crash(repo.id), Problem(.vmStops, .error, text, about: repo.imageID))
     }
 
-    /// The jobs that a fork of a public repository set off and that no
-    /// maintainer had to approve. This Mac does not run them.
-    private func unapproved(_ jobs: [QueuedJob], of repo: RepoRow, token: String) async throws -> [QueuedJob] {
-        let outside = jobs.filter { $0.origin != .inside }
-        guard outside.contains(where: { $0.origin == .fork }) else { return outside }
-        let isAsked = try await github.requiresApproval(in: repo.fullName, token: token)
-        return isAsked ? outside.filter { $0.origin == .forkUnasked } : outside
-    }
-
     /// Tells the user about jobs that do not start because of another one that
-    /// this Mac does not take.
-    private func noteRule(_ sorting: JobSorting, of repo: RepoRow) {
+    /// this Mac does not take. `early` counts those from forks that are in line
+    /// since before GitHub asked.
+    private func noteRule(_ sorting: JobSorting, early: Int, of repo: RepoRow) {
         let behind = sorting.declined.behind
         if sorting.undecided > 0 {
             let text = "The pattern takes too long to search \(sorting.undecided) \(sorting.undecided == 1 ? "job" : "jobs") of \(repo.fullName). "
@@ -562,6 +557,10 @@ actor Scheduler {
             let count = sorting.behindOutside
             let text = "\(count == 1 ? "1 job" : "\(count) jobs") of \(repo.fullName) could start here, but a job from a fork with the same label is "
                 + "in line. GitHub could mix them up. Cancel the one from the fork."
+            troubles.failed(.rule(repo.id), Problem(.forkInLine, .warning, text, about: repo.id))
+        } else if early > 0 {
+            let text = "\(early == 1 ? "1 job from a fork is" : "\(early) jobs from forks are") in line for \(repo.fullName) since before GitHub asked "
+                + "you first. This Mac leaves \(early == 1 ? "it" : "them") there. Cancel the run. If you trust its code, run it again."
             troubles.failed(.rule(repo.id), Problem(.forkInLine, .warning, text, about: repo.id))
         } else if behind > 0 {
             let text = "\(behind == 1 ? "1 job" : "\(behind) jobs") of \(repo.fullName) could start here, but a job with the same label is in line "

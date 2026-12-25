@@ -109,11 +109,24 @@ struct QueuedJob: Sendable, Equatable, Identifiable {
         /// Of the repository itself, or of a private one.
         case inside
         /// A pull request from a fork of a public repository. GitHub can ask a
-        /// maintainer first.
-        case fork
+        /// maintainer first. The time is the one of the last start of its run.
+        case fork(startedAt: Date)
         /// Something else that a fork set off, like `pull_request_target`.
         /// GitHub never asks about it.
         case forkUnasked
+
+        var isFork: Bool { if case .fork = self { true } else { false } }
+    }
+
+    /// Whether this Mac may run it. Something from outside needs a yes, and
+    /// GitHub asks only before runs that begin after its setting is on.
+    /// `approvalSince` is nil when GitHub does not ask.
+    func isAllowed(approvalSince: Date?) -> Bool {
+        switch origin {
+        case .inside: true
+        case .fork(let start): approvalSince.map { start > $0 } ?? false
+        case .forkUnasked: false
+        }
     }
 }
 

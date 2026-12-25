@@ -580,16 +580,51 @@ private final class Bench: Sendable {
 
     @Test func aJobFromAForkRunsOnlyWhenGitHubAskedFirst() async throws {
         let bench = try Bench(slots: 5)
-        _ = try bench.addRepo("app")
-        bench.github.queue(1, in: "o/app", from: .fork)
+        let repo = try bench.addRepo("app")
+        bench.github.queue(1, in: "o/app", from: .fork(startedAt: bench.clock.now))
         bench.github.queue(2, in: "o/app", from: .forkUnasked)
         await bench.poll(times: 2)
         #expect(try bench.started().isEmpty)
         #expect(await bench.scheduler.state.problems.isEmpty, "nothing else waits")
-        bench.github.change { $0.approvedRepos = ["o/app"] }
         bench.github.report(JobReport(state: .running, steps: []), for: 2)
+
+        bench.github.change { $0.approvedRepos = ["o/app"] }
+        await bench.poll(times: 2)
+        #expect(try bench.started().isEmpty, "nobody said yes to a job that was in line before")
+        let problems = await bench.scheduler.state.problems
+        #expect(problems.map(\.kind) == [.forkInLine] && problems.first?.about == repo)
+
+        bench.github.finish(1, .cancelled)
+        bench.github.queue(3, in: "o/app", from: .fork(startedAt: bench.clock.now))
         await bench.poll()
+        #expect(try bench.started() == ["app:3"])
+        #expect(await bench.scheduler.state.problems.isEmpty)
+    }
+
+    /// The setting can go off and on again, and the engine can stop between.
+    @Test func whatGitHubAskedAboutCountsFromTheLastTimeItWasTurnedOn() async throws {
+        let bench = try Bench(slots: 5)
+        let repo = try bench.addRepo("app")
+        bench.github.change { ($0.publicRepos, $0.approvedRepos) = (["o/app"], ["o/app"]) }
+        await bench.checks.checkDue()
+        bench.clock.advance(by: .seconds(60))
+        bench.github.queue(1, in: "o/app", from: .fork(startedAt: bench.clock.now))
+        _ = await bench.restarted().poll()
+        #expect(try bench.started() == ["app:1"], "the check of the token saw the setting before")
+
+        bench.github.change { $0.approvedRepos = [] }
+        bench.github.queue(2, in: "o/app", labels: ["mac-mini"], from: .fork(startedAt: bench.clock.now))
+        await bench.poll()
+        try await bench.checks.requireApproval(in: bench.store.repo(repo), token: bench.token)
+        await bench.poll(times: 2)
         #expect(try bench.started() == ["app:1"])
+
+        bench.github.finish(2, .cancelled)
+        bench.github.queue(3, in: "o/app", from: .fork(startedAt: bench.clock.now))
+        try bench.change(repo) { $0.name = "other" }
+        try bench.change(repo) { $0.name = "app" }
+        await bench.poll()
+        #expect(try bench.started() == ["app:1"], "it was another repository meanwhile")
     }
 
     /// A pull request can write any label into a workflow, so also those that
@@ -616,7 +651,7 @@ private final class Bench: Sendable {
         _ = try bench.addRepo("app")
         bench.github.change { $0.approvedRepos = ["o/app"] }
         bench.github.hooks[.requiresApproval] = { throw GitHubError.unreachable("no network") }
-        bench.github.queue(1, in: "o/app", from: .fork)
+        bench.github.queue(1, in: "o/app", from: .fork(startedAt: t0 + .seconds(60)))
         bench.queue(2, in: "o/app")
         await bench.poll(times: 2)
         #expect(try bench.started().isEmpty)

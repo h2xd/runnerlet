@@ -127,8 +127,9 @@ extension Store {
         let changed = try use { database in
             try Self.checkLinks(of: repo, in: database)
             return try database.run("""
-                UPDATE repos SET owner = ?, name = ?, token_id = nullif(?, 0), image_id = ?, label = ?, drain_wait_seconds = ?, enabled = ?
-                WHERE id = ?
+                UPDATE repos SET owner = ?1, name = ?2, token_id = nullif(?3, 0), image_id = ?4, label = ?5, drain_wait_seconds = ?6, enabled = ?7,
+                    approval_since = CASE WHEN (owner, name) = (?1, ?2) THEN approval_since END
+                WHERE id = ?8
                 """, repo.owner, repo.name, repo.tokenId, repo.imageId, repo.label, repo.drainMinutes * 60, repo.enabled, id)
         }
         guard changed > 0 else { throw StoreError.notFound }
@@ -144,6 +145,20 @@ extension Store {
     }
 
     func acceptPublic(_ id: Int64) throws { try change("UPDATE repos SET accepts_public = 1 WHERE id = ?", id) }
+
+    /// Notes whether GitHub asks a maintainer before every run from outside, and
+    /// returns since when that is known. Nil when it does not ask.
+    @discardableResult
+    func noteApproval(in id: Int64, isAsked: Bool, at now: Date) throws -> Date? {
+        try use { database in
+            if isAsked {
+                try database.run("UPDATE repos SET approval_since = ? WHERE id = ? AND approval_since IS NULL", now, id)
+            } else {
+                try database.run("UPDATE repos SET approval_since = NULL WHERE id = ? AND approval_since IS NOT NULL", id)
+            }
+            return try database.row("SELECT approval_since FROM repos WHERE id = ?", id) { $0[0] as Date? } ?? nil
+        }
+    }
 
     /// Its jobs go with it.
     func deleteRepo(_ id: Int64) throws { try change("DELETE FROM repos WHERE id = ?", id) }

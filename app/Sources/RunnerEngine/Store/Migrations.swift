@@ -237,5 +237,9 @@ struct Migration {
             -- Whether the user knows that the repository is public.
             ALTER TABLE repos ADD COLUMN accepts_public INTEGER NOT NULL DEFAULT 0;
             """),
+        Migration(version: 312, name: "312_approval_since.sql", sql: """
+            -- Since when GitHub is known to ask before every run from outside. NULL when it does not.
+            ALTER TABLE repos ADD COLUMN approval_since INTEGER;
+            """),
     ]
 }

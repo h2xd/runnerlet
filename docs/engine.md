@@ -84,7 +84,7 @@ command and nothing else. The engine never changes the other lines of the file.
 Times in the database are Unix seconds, and `NULL` means "not yet" or
 "unknown". Readings stay for 30 days, jobs and events for a year.
 
-The steps in `Migrations.swift` have the numbers 1 and 300 to 311, because the
+The steps in `Migrations.swift` have the numbers 1 and 300 to 312, because the
 first version gave each part its own range. Go on with 312. `schema_migrations`
 in the database knows which ones ran.
 
@@ -228,6 +228,10 @@ off the Mac. The first is GitHub's, the second is the engine's.
    `fork` or `forkUnasked`.
    - `fork` starts only while the first lock is on. The `Scheduler` asks GitHub right
      before it, and no answer counts as a no.
+   - GitHub does not ask about a run that is in line already when the lock goes on. So
+     `repos.approval_since` keeps when the engine first saw it on, and a run has to start
+     after that. An older one stays on GitHub, and the app says so. To run it again counts
+     as a new start, and only people who can push to the repository can do that.
    - `forkUnasked` never starts. That is `pull_request_target` from a fork, which GitHub
      runs without asking anybody.
 

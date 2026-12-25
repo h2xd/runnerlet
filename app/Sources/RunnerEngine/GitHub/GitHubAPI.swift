@@ -347,6 +347,8 @@ private struct RunList: Decodable {
         }
         var id: Int64
         var event: String?
+        /// Begins again when a maintainer runs it again.
+        var run_started_at: Date?
         var repository: Place?
         /// Where its code is. Nil when the fork is deleted.
         var head_repository: Place?
@@ -354,7 +356,7 @@ private struct RunList: Decodable {
         /// What GitHub leaves out counts as a fork.
         var origin: QueuedJob.Origin {
             if let repository, repository.private == true || head_repository?.id == repository.id { return .inside }
-            return event == "pull_request" ? .fork : .forkUnasked
+            return event == "pull_request" ? .fork(startedAt: run_started_at ?? .distantPast) : .forkUnasked
         }
     }
     var workflow_runs: [Run]?
