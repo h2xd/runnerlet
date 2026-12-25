@@ -1,0 +1,50 @@
+---
+import IdeasPicture from './portraits/IdeasPicture.astro'
+import Pill from './Pill.astro'
+import Stop from './Stop.astro'
+import { site } from '../data/site'
+
+const ways = [
+  { title: 'A wish or a bug?', text: 'Suggest a feature, or tell me what does not work. There is a short form for both.', label: 'Create an issue', href: site.newIssue },
+  { title: 'A bigger idea?', text: 'Like jobs for macOS, so that your Mac can build apps for the iPhone too. Let’s talk about it first.', label: 'Join the discussion', href: site.ideas },
+]
+---
+<section class="ideas" id="ideas">
+  <div class="wrap">
+    <div class="frame"><IdeasPicture /></div>
+    <div class="words">
+      <h2>Tell me what is <Stop word="missing" /></h2>
+      <ul>
+        {ways.map(({ title, text, label, href }) => (
+          <li>
+            <h3>{title}</h3>
+            <p>{text}</p>
+            <Pill href={href}>{label}</Pill>
+          </li>
+        ))}
+      </ul>
+      <p class="kind">No code needed, only kindness. Here is the short <a href={site.conduct}>code of conduct</a>.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ideas { padding-bottom: var(--section); }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem calc(var(--gap) * 3); align-items: center; }
+  .frame { aspect-ratio: 4 / 3; border-radius: clamp(1rem, 2.4vw, 1.375rem); }
+  ul { display: grid; gap: 2.5rem calc(var(--gap) * 2); margin-top: clamp(2rem, 3.5vw, 3rem); }
+  li { display: grid; justify-items: start; row-gap: .5rem; }
+  li :global(.pill) { margin-top: .75rem; }
+  li p, .kind { max-width: 34rem; }
+  .kind { margin-top: 2.5rem; font-size: 1.0625rem; }
+  .kind a { white-space: nowrap; }
+  @media (min-width: 64rem) {
+    .wrap { grid-template-columns: 5fr 7fr; }
+    .frame { aspect-ratio: auto; height: 100%; min-height: 26rem; }
+  }
+  /* The buttons stand on one line, however long the texts are. */
+  @media (min-width: 40rem) {
+    ul { grid-template-columns: 1fr 1fr; }
+    li { grid-row: span 3; grid-template-rows: subgrid; }
+  }
+</style>

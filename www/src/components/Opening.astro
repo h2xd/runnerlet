@@ -1,0 +1,55 @@
+---
+import Film from './Film.astro'
+import LivingMac from './LivingMac.astro'
+import Logo from './Logo.astro'
+import Pill from './Pill.astro'
+import Stop from './Stop.astro'
+---
+<section class="opening blue">
+  <div class="set">
+    <h1>Use all your <Stop word="capacity" /></h1>
+    <p class="what">Runnerlet runs your GitHub Actions jobs on your own Mac, each one in a fresh, small Linux VM.</p>
+    <div class="card">
+      <div class="words">
+        <p class="logo"><Logo /></p>
+        <h2>For all <em>your</em> GitHub <Stop word="jobs" /></h2>
+        <div class="acts">
+          <Pill icon="play" data-film>Watch a quick action</Pill>
+          <a href="#install">How to install</a>
+        </div>
+      </div>
+      <div class="drawing"><LivingMac /></div>
+    </div>
+  </div>
+  <Film />
+</section>
+
+<style>
+  /* Title, sentence and card have one width. Together they are .669 of it high, plus 11.375rem, and that fits the first screen. */
+  .opening { padding-block: 4rem clamp(3rem, 7vh, 5rem); overflow: clip; }
+  .set { container-type: inline-size; width: min(100% - 2 * var(--edge), 85rem, max(56rem, (100svh - 13rem) * 1.495)); margin-inline: auto; }
+  h1 { font-size: calc(100cqw / 13.2); font-weight: 800; line-height: 1; letter-spacing: -.02em; white-space: nowrap; }
+  .what { margin-block: 1.125rem 2rem; font-size: max(1.125rem, calc(100cqw / 44.25)); line-height: 1.35; }
+
+  .card { display: grid; grid-template-columns: 50fr 50fr; align-items: center; aspect-ratio: 16 / 9; padding-left: 8.4%; border-radius: clamp(1.25rem, 2.6cqw, 2rem); background: linear-gradient(var(--plate-top), var(--plate-bottom)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), 0 2.5rem 5rem -1.5rem rgb(0 30 110 / .55); }
+  .logo { display: flex; align-items: center; gap: .5em; font: 700 max(1.25rem, calc(100cqw / 46))/1 var(--font-title); letter-spacing: -.01em; }
+  .logo :global(img) { width: 1.9em; height: 1.9em; }
+  h2 { margin-block: 1.375rem 2.25rem; font-size: calc(100cqw / 21); line-height: 1.08; }
+  em { display: inline-block; font-style: normal; transform: skewX(-11deg); }
+  .acts { display: grid; justify-items: start; gap: .5rem; }
+  .acts a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 500; }
+  .drawing { width: 104%; margin-left: -4%; }
+
+  @media (max-width: 47.99rem) {
+    .opening { padding-block: 2.5rem 3rem; }
+    .set { width: calc(100% - 2 * var(--edge)); }
+    h1 { font-size: min(calc(100cqw / 7.6), 5rem); line-height: 1.06; white-space: normal; }
+    .what { margin-block: 1.25rem 1.75rem; }
+    .card { background: linear-gradient(var(--plate-top), var(--blue) 34%, var(--plate-bottom)); grid-template-columns: 1fr; aspect-ratio: auto; margin-inline: calc(var(--edge) * -1 + .75rem); padding: 1.75rem 1.5rem 1rem; }
+    h2 { margin-block: 1.125rem 1.5rem; font-size: min(calc(100cqw / 9.2), 3.5rem); }
+    .acts { justify-items: stretch; }
+    .acts a { justify-content: center; }
+    .acts :global(.pill) { padding-inline: .75rem 1rem; white-space: nowrap; }
+    .drawing { width: min(100%, 22rem); margin: 0 auto; }
+  }
+</style>

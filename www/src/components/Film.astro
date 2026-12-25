@@ -1,0 +1,48 @@
+---
+import film from '../../../docs/film.mp4?url'
+---
+<dialog class="film" id="film" closedby="any" aria-label="Film about Runnerlet, one minute, with music">
+  <video src={film} width="1920" height="1080" controls playsinline preload="none"></video>
+  <button type="button" data-close aria-label="Close the film"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="m4 4 10 10M14 4 4 14" /></svg></button>
+</dialog>
+
+<style>
+  .film { width: min(100vw - 2rem, (100svh - 8rem) * 16 / 9, 100rem); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; background: none; overflow: visible; opacity: 0; transition: opacity .25s, overlay .25s allow-discrete, display .25s allow-discrete; }
+  .film[open] { opacity: 1; }
+  .film::backdrop { background: rgb(4 24 84 / 0); transition: background-color .25s, overlay .25s allow-discrete, display .25s allow-discrete; }
+  .film[open]::backdrop { background: rgb(4 24 84 / .94); }
+  @starting-style {
+    .film[open] { opacity: 0; }
+    .film[open]::backdrop { background: rgb(4 24 84 / 0); }
+  }
+  video { width: 100%; aspect-ratio: 16 / 9; border-radius: clamp(.75rem, 1.6vw, 1.5rem); background: #1a6cf5; }
+  button { position: absolute; right: 0; bottom: calc(100% + .5rem); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: .875rem; background: #ffffff; color: #0a4fe0; cursor: pointer; transition: background-color .15s, scale .15s; }
+  button:hover { background: #dfebff; }
+  button:active { scale: .94; }
+  button:focus-visible, video:focus-visible { outline-color: #ffffff; }
+  button:focus-visible { border-radius: .875rem; }
+  button svg { width: 1.125rem; height: 1.125rem; }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#film')!
+  const film = dialog.querySelector('video')!
+
+  document.querySelector('[data-film]')?.addEventListener('click', () => {
+    dialog.showModal()
+    void film.play()
+  })
+  dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close())
+  dialog.addEventListener('close', () => film.pause())
+  film.addEventListener('ended', () => { if (!document.fullscreenElement) dialog.close() })
+
+  // Safari does not know closedby yet.
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return
+      const { top, left, bottom, right } = dialog.getBoundingClientRect()
+      const isInside = top <= event.clientY && event.clientY <= bottom && left <= event.clientX && event.clientX <= right
+      if (!isInside) dialog.close()
+    })
+  }
+</script>

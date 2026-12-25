@@ -1,0 +1,14 @@
+# The files of the older runner, which lived in this folder.
+/token
+/config.env
+/state/
+/data/
+/bin/
+/tokens/
+
+*.log
+*.db
+*.db-*
+.build/
+dist/
+.DS_Store

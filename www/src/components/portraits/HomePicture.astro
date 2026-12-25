@@ -1,0 +1,61 @@
+---
+import Job from './Job.astro'
+import Portrait from './Portrait.astro'
+---
+<Portrait name="home" width={520}>
+  <rect class="ground" y="232" width="520" height="68" />
+  <Job x={-14} y={232} size={62} class="waiting" />
+  <Job x={214} y={142} size={62} class="inside" />
+  <Job x={356} y={142} size={62} class="inside" />
+  <Job x={108} y={232} size={62} class="traveler" />
+  <rect class="white" x="196" y="112" width="240" height="120" rx="33" />
+  <g class="eyes mac"><rect x="227" y="156" width="10" height="28" rx="5" /><rect x="254" y="156" width="10" height="28" rx="5" /></g>
+  <circle class="light" cx="403" cy="170" r="6" />
+</Portrait>
+
+<style>
+  .light { fill: #1c6df2; }
+  /* In the shade of the Mac. */
+  .inside :global(.white) { fill: #c3daff; }
+  .traveler :global(.white) { transition: fill .24s; }
+  .traveler.is-in :global(.white) { fill: #c3daff; }
+</style>
+
+<script>
+  import { bringToLife, move, wait, type Gesture } from '../../life/director'
+  import { blink, look } from '../../life/face'
+  import { job, jump, reset, walk } from '../../life/job'
+  import { goOn } from '../../life/story'
+
+  const homeEyes = (picture: HTMLElement) => picture.querySelector('.eyes.mac')
+  const insideEyes = (picture: HTMLElement) => [...picture.querySelectorAll('.inside .eyes')]
+
+  /** The job goes into the Mac, comes out again, and visits the other pictures. */
+  const journey: Gesture = async picture => {
+    const guest = job(picture), next = job(picture, 'waiting')
+    const shade = picture.querySelector('.traveler')!
+    await look(guest.eyes, 7, -2, 700)
+    void look(homeEyes(picture), 0, -6, 1700)
+    void wait(520).then(() => shade.classList.add('is-in'))
+    await jump(guest, 177, -158, -90, 820)
+    void move(picture.querySelector('.light')!, [{ opacity: 1 }, { opacity: 0.2 }, { opacity: 1 }], 500, { iterations: 4 })
+    await blink(guest.eyes, 1)
+    await wait(1700)
+    void wait(160).then(() => shade.classList.remove('is-in'))
+    await jump(guest, 336, -158, 0, 860)
+    await walk(guest, 432, 700)
+    void goOn('home')
+    // The queue moves up by one. Then both jobs change places, which nobody can see.
+    guest.walk.style.transform = 'translateX(-190px)'
+    await walk(next, 122, 1100)
+    await walk(guest, -122, 900)
+    reset(guest, next)
+  }
+
+  bringToLife(
+    'home',
+    picture => blink(homeEyes(picture)),
+    journey,
+    async picture => { await Promise.all([look(insideEyes(picture)[0]!, 7, 0), look(insideEyes(picture)[1]!, -7, 0)]); await blink(insideEyes(picture)[1]!) },
+  )
+</script>

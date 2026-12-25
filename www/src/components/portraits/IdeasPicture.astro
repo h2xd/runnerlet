@@ -1,0 +1,63 @@
+---
+import Job from './Job.astro'
+import Portrait from './Portrait.astro'
+---
+<Portrait name="ideas" width={320}>
+  <rect class="ground" x="-200" y="232" width="720" height="400" />
+  <g class="bubble">
+    <path class="white" d="M48 38h116a28 28 0 0 1 28 28v52a28 28 0 0 1-28 28H94l-20 22v-22H48a28 28 0 0 1-28-28V66a28 28 0 0 1 28-28z" />
+    <g class="thought lamp"><path d="M97 109c0-7-13-12-13-27a22 22 0 0 1 44 0c0 15-13 20-13 27zM98 122h16" /></g>
+    <g class="thought apps" opacity="0"><rect x="49" y="64" width="60" height="42" rx="9" /><path d="M41 121h76" /><rect x="140" y="62" width="31" height="59" rx="10" /><rect class="app" x="71" y="77" width="16" height="16" rx="5" /><rect class="app" x="149.5" y="79" width="12" height="12" rx="4" /></g>
+  </g>
+  <Job x={36} y={241} size={60} gaze={3} class="speaker" />
+  <Job x={182} y={241} size={48} gaze={-5} class="listener" />
+  <Job x={246} y={241} size={54} gaze={-5} class="friend" />
+  <Job x={-110} y={295} size={40} class="traveler" />
+</Portrait>
+
+<style>
+  .thought { fill: none; stroke: #1c6df2; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .apps { stroke-width: 6; }
+  .app { fill: #1c6df2; stroke: none; }
+  .bubble { transform-box: fill-box; transform-origin: 31% 100%; }
+</style>
+
+<script>
+  import { bringToLife, move, wait, type Gesture } from '../../life/director'
+  import { blink, look } from '../../life/face'
+  import { bounce, job, reset, walk } from '../../life/job'
+
+  const eyes = (picture: HTMLElement, name: string) => job(picture, name).eyes
+
+  /** The idea becomes an app, on a Mac and on a phone. */
+  const imagine = (picture: HTMLElement, duration: number) => {
+    const change = 260 / duration
+    return Promise.all([
+      move(picture.querySelector('.bubble')!, [{ transform: 'none' }, { transform: 'scale(1.05)', offset: change }, { transform: 'none', offset: change * 2 }, { transform: 'none' }], duration),
+      move(picture.querySelector('.lamp')!, [{ opacity: 1 }, { opacity: 0, offset: change }, { opacity: 0, offset: 1 - change }, { opacity: 1 }], duration),
+      move(picture.querySelector('.apps')!, [{ opacity: 0 }, { opacity: 0, offset: change }, { opacity: 1, offset: change * 2 }, { opacity: 1, offset: 1 - change * 2 }, { opacity: 0, offset: 1 - change }, { opacity: 0 }], duration),
+    ])
+  }
+
+  /** The others like it. */
+  const tell: Gesture = picture =>
+    Promise.all([
+      imagine(picture, 3600),
+      look(eyes(picture, 'speaker'), 2, -5, 3400),
+      look(eyes(picture, 'listener'), -2, -7, 3400),
+      look(eyes(picture, 'friend'), -2, -7, 3400),
+      wait(1100).then(() => bounce(job(picture, 'friend'))),
+      wait(1350).then(() => bounce(job(picture, 'listener'))),
+    ])
+
+  /** The job from the other pictures passes by, and stays for the idea. */
+  const visit: Gesture = async picture => {
+    const guest = job(picture)
+    await walk(guest, 236, 2500)
+    await Promise.all([tell(picture), look(guest.eyes, -5, -7, 3400), wait(1700).then(() => bounce(guest))])
+    await walk(guest, 520, 2900)
+    reset(guest)
+  }
+
+  bringToLife('ideas', visit, picture => blink(eyes(picture, 'listener')), tell, picture => blink(eyes(picture, 'speaker')))
+</script>

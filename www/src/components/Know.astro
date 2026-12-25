@@ -1,0 +1,40 @@
+---
+import Question from './Question.astro'
+import Stop from './Stop.astro'
+import { questions } from '../data/questions'
+
+const facts = [
+  { title: 'Made for private repositories', text: 'Public ones work too. Let GitHub ask you first before code from outside runs on your Mac.' },
+  { title: 'Linux on ARM only', text: 'No jobs for macOS, iOS, Windows or x86. And no Docker inside a job.' },
+  { title: 'Your Mac has to be on', text: 'With you logged in. The engine keeps it awake, but a MacBook with a closed lid still sleeps.' },
+  { title: 'A few jobs at a time', text: 'One Mac has only so much RAM. Two jobs at once are the default.' },
+]
+---
+<section class="white">
+  <div class="wrap">
+    <div class="head">
+      <h2>Good to know <Stop word="first" /></h2>
+      <p>A good fit for private projects and a Mac that is on anyway. For the rest, stay with GitHub’s own runners.</p>
+    </div>
+    <dl>
+      {facts.map(({ title, text }) => <div><dt>{title}</dt><dd>{text}</dd></div>)}
+    </dl>
+    <div class="questions" id="questions">
+      <h2>Questions</h2>
+      <div>{questions.map(({ question, answer }, n) => <Question question={question} answer={answer} open={n === 0} />)}</div>
+    </div>
+  </div>
+</section>
+
+<style>
+  dl { display: grid; gap: 0 var(--gap); }
+  dl > div { display: grid; gap: .5rem; align-content: start; padding-block: 1.75rem; border-top: 1px solid var(--line); }
+  dt { font: 700 clamp(1.25rem, 1rem + .8vw, 1.625rem)/1.25 var(--font-title); letter-spacing: -.01em; color: var(--ink); }
+  dd { max-width: 34rem; }
+  @media (min-width: 48rem) { dl { grid-template-columns: 1fr 1fr; } dl > div { padding-block: 2rem 2.5rem; } }
+  .questions { display: grid; gap: 2.5rem var(--gap); margin-top: var(--section); scroll-margin-top: 4rem; }
+  @media (min-width: 64rem) {
+    .questions { grid-template-columns: 4fr 8fr; }
+    .questions h2 { position: sticky; top: 7rem; align-self: start; }
+  }
+</style>

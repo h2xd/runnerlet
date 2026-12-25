@@ -1,0 +1,94 @@
+---
+import Stop from './Stop.astro'
+
+type Badge = 'ask' | 'run' | 'done'
+type Step = { title: string; text: string; slots: ('free' | 'job' | 'gone')[]; above?: boolean; badge?: Badge }
+const steps: Step[] = [
+  { title: 'A job waits', text: 'You push. GitHub puts the job in line.', slots: [] },
+  { title: 'The engine asks', text: 'Every 15 seconds it asks GitHub for new jobs. It only calls out, so no port is open.', slots: ['free', 'free', 'free', 'free'], badge: 'ask' },
+  { title: 'A VM starts', text: 'A small Linux, fresh from your image, for this one job.', slots: ['gone', 'free', 'free', 'free'], above: true },
+  { title: 'The job runs', text: 'In its own VM. It sees none of your files.', slots: ['job', 'free', 'free', 'free'], badge: 'run' },
+  { title: 'The VM is gone', text: 'The result stays, and macOS has its RAM back.', slots: ['gone', 'free', 'free', 'free'], badge: 'done' },
+]
+const place = (n: number) => ({ x: 63.5 + (n % 2) * 40, y: 43.5 + Math.floor(n / 2) * 40, width: 33, height: 33, rx: 10 })
+---
+<section class="how blue" id="how">
+  <div class="wrap">
+    <div class="head">
+      <h2>From push to <Stop word="done" /></h2>
+      <p>The engine is a small program without a window. It starts at login and keeps going when you quit the app.</p>
+    </div>
+    <ol>
+      {steps.map(({ title, text, slots, above, badge }) => (
+        <li>
+          <svg viewBox="45.5 1 126 134" aria-hidden="true" data-life={badge ?? (above ? 'start' : 'line')}>
+            {slots.length === 0 && [45.5, 85.5, 125.5].map((x, n) => <rect class="job" x={x} y="63.5" width="33" height="33" rx="10" opacity={[0.35, 0.6, 1][n]} />)}
+            {slots.length > 0 && <rect class="mac" x="50" y="30" width="100" height="100" rx="29" />}
+            {slots.map((slot, n) => <rect class={slot} {...place(n)} />)}
+            {above && <rect class="job over" x="63.5" y="6" width="33" height="33" rx="10" />}
+            {badge && <circle class="badge" cx="151" cy="33" r="17" />}
+            {badge === 'ask' && <g class="sign turn"><path d="M157.5 29.5a7.5 7.5 0 1 0 .8 5.6" /><path d="M158.6 24.2v5.6h-5.6" /></g>}
+            {badge === 'run' && <path class="sign full" d="M147 26.5v13l10-6.5z" />}
+            {badge === 'done' && <rect class="job leaving" {...place(0)} opacity="0" />}
+            {badge === 'done' && <path class="sign check" d="m143.5 33.5 5 5 9.5-10.5" pathLength="1" />}
+          </svg>
+          <div>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .how { padding-block: var(--section); }
+  ol { display: grid; gap: 2.5rem var(--gap); }
+  svg { width: 100%; max-width: 13rem; overflow: visible; }
+  h3 { margin-block: 1.25rem .5rem; }
+  li p { font-size: 1.0625rem; line-height: 1.5; }
+  .mac { fill: var(--well); stroke: #ffffff; stroke-width: 9; }
+  .free { fill: #ffffff; fill-opacity: .14; }
+  .job, .badge { fill: #ffffff; }
+  .badge, .over { stroke: color-mix(in oklab, var(--blue), var(--deep)); stroke-width: 5; }
+  .gone { fill: none; stroke: #ffffff; stroke-width: 2.5; stroke-dasharray: 6 5; stroke-linecap: round; }
+  .sign { fill: none; stroke: #0a5cfa; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+  .full { fill: #0a5cfa; }
+  .leaving { stroke: #ffffff; stroke-width: 3; }
+  .check { stroke-dasharray: 1; }
+  .turn { transform-origin: 151px 33px; }
+  @media (min-width: 64rem) { ol { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  @media (max-width: 63.99rem) {
+    li { display: grid; grid-template-columns: clamp(6.75rem, 28vw, 12rem) 1fr; column-gap: 1.25rem; align-items: center; }
+    h3 { margin-top: 0; }
+  }
+</style>
+
+<script>
+  import { bringToLife, move } from '../life/director'
+
+  bringToLife('ask', picture => move(picture.querySelector('.turn')!, [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], 1100, { easing: 'cubic-bezier(.5, 0, .2, 1)' }))
+  bringToLife('run', picture => move(picture.querySelector('.job')!, [{ opacity: 1 }, { opacity: 0.55 }, { opacity: 1 }], 1400))
+  /** The job goes into its place, and the next one appears above. */
+  bringToLife('start', async picture => {
+    const job = picture.querySelector('.over')!, isDown = 'translateY(37.5px)'
+    await move(job, [
+      { transform: 'none', opacity: 1, strokeWidth: 5, easing: 'cubic-bezier(.5, 0, .2, 1)' },
+      { transform: isDown, opacity: 1, strokeWidth: 0, offset: 0.3 },
+      { transform: isDown, opacity: 1, strokeWidth: 0, offset: 0.72 },
+      { transform: isDown, opacity: 0, strokeWidth: 0, offset: 0.84, easing: 'step-end' },
+      { transform: 'none', opacity: 0, strokeWidth: 5, offset: 0.85 },
+      { transform: 'none', opacity: 1, strokeWidth: 5 },
+    ], 3400)
+  })
+  /** The job disappears, and then there is the check. */
+  bringToLife('done', picture => Promise.all([
+    move(picture.querySelector('.leaving')!, [{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 1, offset: 0.42 }, { opacity: 0, offset: 0.58 }, { opacity: 0 }], 2600),
+    move(picture.querySelector('.check')!, [{ strokeDashoffset: 0, opacity: 1 }, { strokeDashoffset: 0, opacity: 0, offset: 0.14 }, { strokeDashoffset: 1, opacity: 0, offset: 0.15 }, { strokeDashoffset: 1, opacity: 1, offset: 0.6 }, { strokeDashoffset: 0, opacity: 1, offset: 0.78 }, { strokeDashoffset: 0, opacity: 1 }], 2600),
+  ]))
+  bringToLife('line', picture => {
+    const jobs = [...picture.querySelectorAll('.job')]
+    return Promise.all(jobs.map((job, n) => move(job, [{ opacity: job.getAttribute('opacity')! }, { opacity: 1 }, { opacity: job.getAttribute('opacity')! }], 900, { delay: n * 260 })))
+  })
+</script>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <!-- The page can load its own files and talk to nobody. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+  <title>Runnerlet</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="phone.css">
+  <script type="module" src="phone.js"></script>
+</head>
+<body>
+  <main>
+    <noscript><h1>Runnerlet needs JavaScript</h1><p>Turn it on for this page, and load it again.</p></noscript>
+
+    <section id="elsewhere" hidden>
+      <img src="icon-512.png" alt="" width="88" height="88">
+      <h1 tabindex="-1">Open this page on your iPhone</h1>
+      <p>It brings messages from Runnerlet on your Mac to an iPhone or iPad.</p>
+      <p class="quiet"><b>On the Mac:</b> open Runnerlet, go to Alerts and choose Add Your iPhone. Then point the camera of the iPhone at the code.</p>
+    </section>
+
+    <section id="visit" hidden>
+      <img src="icon-512.png" alt="" width="88" height="88">
+      <h1 tabindex="-1">Messages from your Mac</h1>
+      <p>Runnerlet tells you when a job or a token needs you. Put it on your Home Screen first, because only from there can it show messages.</p>
+      <ol>
+        <li><b>Tap Share</b><span>It may hide behind the three dots.</span></li>
+        <li><b>Choose Add to Home Screen</b><span>Keep Open as Web App on.</span></li>
+        <li><b>Open it on the Home Screen</b><span>The rest happens there.</span></li>
+      </ol>
+    </section>
+
+    <section id="old" hidden>
+      <img src="icon-512.png" alt="" width="88" height="88">
+      <h1 tabindex="-1">This needs iOS 18.4</h1>
+      <p>Update in Settings, under General and Software Update. Then open Runnerlet again.</p>
+    </section>
+
+    <section id="off" hidden>
+      <img src="icon-512.png" alt="" width="88" height="88">
+      <h1 tabindex="-1">Hear from your Mac</h1>
+      <p>A message comes when a token expires, a job is in trouble or an image build fails.</p>
+      <div class="actions"><button id="turn-on" class="main">Turn On Messages</button></div>
+      <p class="quiet">They come through Apple’s push service. Nobody but this device can read them, and this page sends nothing to anybody.</p>
+    </section>
+
+    <section id="denied" hidden>
+      <img src="icon-512.png" alt="" width="88" height="88">
+      <h1 tabindex="-1">Messages are not allowed</h1>
+      <p>Open Settings, choose Notifications and Runnerlet, and turn on Allow Notifications. Then come back here.</p>
+    </section>
+
+    <section id="ready" hidden>
+      <img src="icon-512.png" alt="" width="88" height="88">
+      <h1 tabindex="-1">Messages are on</h1>
+      <p>Now let your Mac know. Send this to each Mac that runs jobs, and open it there.</p>
+      <div class="actions">
+        <button id="send" class="main">Send to Mac</button>
+        <button id="copy">Copy</button>
+      </div>
+      <p class="quiet">Copy works too: on the Mac, press Paste in Runnerlet. What goes over lets a Mac send messages to this device, and nothing else.</p>
+      <div class="actions"><button id="turn-off" class="plain">Turn Off Messages</button></div>
+    </section>
+
+    <section id="message" hidden>
+      <p class="when" id="when"></p>
+      <h1 tabindex="-1" id="title"></h1>
+      <p id="body"></p>
+      <div class="actions"><button id="close" class="main">Done</button></div>
+    </section>
+
+    <p id="note" role="status"></p>
+  </main>
+</body>
+</html>

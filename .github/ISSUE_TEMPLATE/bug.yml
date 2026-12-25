@@ -1,0 +1,70 @@
+name: Report a problem
+description: Something does not work, or not as you expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling me. The page [Troubleshooting](https://github.com/h2xd/runnerlet/blob/main/docs/troubleshooting.md) explains most messages of the app.
+
+        **Everybody can read this.** Never paste a token. Take out the names of private repositories, also in the log and in screenshots.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: What you saw, and what you expected. The exact words of a message help a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I make it happen too?
+      placeholder: |
+        1. Open the Limits page.
+        2. Set the jobs at once to 3.
+        3. …
+      description: The steps, one after the other. Did it happen only once? Then tell me what you did before.
+    validations:
+      required: true
+  - type: dropdown
+    id: place
+    attributes:
+      label: Where did it happen?
+      options:
+        - A job or its VM
+        - Building an image
+        - The menu bar or the panel
+        - The window or its settings
+        - The setup or a token
+        - Watching from a second Mac
+        - Messages on the iPhone
+        - Somewhere else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Runnerlet
+      description: On the About page of the app.
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Your Mac and its macOS
+      placeholder: Mac mini M4, 16 GB, macOS 26.5
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: The log
+      description: Press Open Log on the General page, and copy the lines from the time of the problem.
+      render: text
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Before you send it
+      options:
+        - label: No token and no private name is in my text, my log or my pictures.
+          required: true

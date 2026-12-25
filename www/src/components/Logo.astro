@@ -1,0 +1,6 @@
+---
+import { Image } from 'astro:assets'
+import icon from '../images/icon.webp'
+import { site } from '../data/site'
+---
+<Image src={icon} alt="" width={48} height={48} densities={[1, 2, 3]} loading="eager" />{site.name}

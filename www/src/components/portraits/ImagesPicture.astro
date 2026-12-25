@@ -1,0 +1,58 @@
+---
+import Job from './Job.astro'
+import Portrait from './Portrait.astro'
+
+/** From the back to the front. */
+const images = ['go', 'python', 'node']
+---
+<Portrait name="images" width={302}>
+  <rect class="ground" x="-150" y="232" width="602" height="68" />
+  <Job x={120} y={106} size={62} class="librarian" />
+  {images.map((image, n) => {
+    const size = 1 - (images.length - 1 - n) * 0.1
+    return (
+      <g transform={`translate(151 ${88 + n * 17}) scale(${size})`} class={`card-${n}`}>
+        <g class="image"><rect class="card" x="-92" width="184" height="112" rx="26" /><text y="66">{image}</text></g>
+      </g>
+    )
+  })}
+  <Job x={-110} y={288} size={48} class="traveler" />
+</Portrait>
+
+<style>
+  .card { fill: #ffffff; }
+  .card-0 .card { fill: color-mix(in srgb, #ffffff 42%, var(--plate-top)); }
+  .card-1 .card { fill: color-mix(in srgb, #ffffff 74%, var(--plate-top)); }
+  .card-0 text, .card-1 text { opacity: 0; }
+  text { fill: #0a4fe0; font: 600 31px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-anchor: middle; }
+</style>
+
+<script>
+  import { bringToLife, move, type Gesture } from '../../life/director'
+  import { blink, look } from '../../life/face'
+  import { showNextImage } from '../../life/images'
+  import { job, reset, walk } from '../../life/job'
+  import { goOn, onVisit } from '../../life/story'
+
+  /** The one behind the pile ducks while an image goes past its nose. */
+  const change: Gesture = picture => {
+    const down = { transform: 'translateY(36px)' }
+    return Promise.all([
+      move(job(picture, 'librarian').hop, [{ transform: 'none' }, { ...down, offset: 0.2 }, { ...down, offset: 0.62 }, { transform: 'none' }], 1300),
+      showNextImage(picture),
+    ])
+  }
+
+  onVisit('images', async picture => {
+    const guest = job(picture), { eyes } = job(picture, 'librarian')
+    await Promise.all([walk(guest, 234, 1500), look(eyes, -6, 3, 1500)])
+    await Promise.all([look(guest.eyes, 0, -7, 700), look(eyes, 0, 5, 700)])
+    await change(picture)
+    await blink(guest.eyes, 2)
+    await Promise.all([walk(guest, 470, 1500), look(eyes, 6, 3, 1500)])
+    reset(guest)
+    void goOn('images')
+  })
+
+  bringToLife('images', picture => blink(job(picture, 'librarian').eyes), change)
+</script>

@@ -1,0 +1,59 @@
+---
+import FreshPicture from './portraits/FreshPicture.astro'
+import HomePicture from './portraits/HomePicture.astro'
+import ImagesPicture from './portraits/ImagesPicture.astro'
+import LimitsPicture from './portraits/LimitsPicture.astro'
+import QuietPicture from './portraits/QuietPicture.astro'
+import WatchPicture from './portraits/WatchPicture.astro'
+import HoldStill from './HoldStill.astro'
+import Stop from './Stop.astro'
+
+const features = [
+  { Picture: HomePicture, title: 'It runs on your Mac.', text: 'Your jobs run at home, not in GitHub’s cloud. They use no GitHub-hosted minutes.' },
+  { Picture: FreshPicture, title: 'Every job starts fresh.', text: 'Each one has its own small Linux VM, and sees none of your files.' },
+  { Picture: ImagesPicture, title: 'Your tools are ready.', text: 'Node.js, Python, Go, or your own mix. One image for each project.' },
+  { Picture: QuietPicture, title: 'Sleeps when idle.', text: 'No job, no VM. macOS has all of its RAM back.' },
+  { Picture: WatchPicture, title: 'Watch from your other Mac.', text: 'Send it an invitation with AirDrop. It sees every job, and can stop one.' },
+  { Picture: LimitsPicture, title: 'It keeps to your limits.', text: 'You say how many jobs run at once, and how much RAM and CPU each may use.' },
+]
+---
+<section class="white" id="features">
+  <div class="wrap">
+    <div class="head">
+      <h2>Your Mac does the <Stop word="work" /></h2>
+      <div>
+        <p>Put <code>runs-on: mac-mini</code> into a workflow, and push. That is all a job needs to come home.</p>
+        <HoldStill />
+      </div>
+    </div>
+    <ul>
+      {features.map(({ Picture, title, text }) => (
+        <li>
+          <div class="frame"><Picture /></div>
+          <div class="words">
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  ul { display: grid; gap: 1.5rem; }
+  li { display: grid; grid-template-columns: clamp(8rem, 36vw, 17rem) 1fr; gap: 1.25rem; align-items: center; }
+  .frame { aspect-ratio: 4 / 3; border-radius: clamp(1rem, 2.4vw, 1.375rem); }
+  h3 { margin-bottom: .375rem; }
+  p { line-height: 1.5; }
+  @media (max-width: 63.99rem) { li p { font-size: 1.0625rem; } h3 { font-size: 1.125rem; } }
+  /* The pictures hang like in a gallery: one height, and three widths that change places in the second row. */
+  @media (min-width: 64rem) {
+    ul { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3.5rem var(--gap); }
+    li { grid-template-columns: 1fr; align-content: start; gap: 1.25rem; grid-column: span 4; }
+    li:nth-child(1), li:nth-child(6) { grid-column: span 5; }
+    li:nth-child(3), li:nth-child(4) { grid-column: span 3; }
+    .frame { aspect-ratio: auto; height: clamp(14rem, 23.4vw, 18.75rem); }
+    .words { max-width: 24rem; }
+  }
+</style>

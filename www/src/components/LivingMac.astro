@@ -1,0 +1,81 @@
+---
+import mac from '../data/mac.json'
+
+const view = '50 56 724 720'
+---
+<div class="mac" data-life="mac" data-height={mac.oneHeight} aria-hidden="true">
+  <svg viewBox={view}>
+    <defs>
+      <linearGradient id="mac-shell"><stop offset=".3" stop-color="#fff" stop-opacity=".93" /><stop offset=".5" stop-color="#fff" stop-opacity=".8" /><stop offset=".7" stop-color="#fff" stop-opacity=".58" /></linearGradient>
+      <linearGradient id="mac-hole"><stop offset=".46" stop-color="#0b49c4" stop-opacity=".55" /><stop offset=".54" stop-color="#0b49c4" stop-opacity=".4" /></linearGradient>
+      <linearGradient id="mac-walls"><stop offset=".34" stop-color="#5e9efc" /><stop offset=".66" stop-color="#3b80f2" /></linearGradient>
+      <linearGradient id="mac-top" x2="0" y2="1"><stop stop-color="#fff" /><stop offset="1" stop-color="#e9f3ff" /></linearGradient>
+      <filter id="mac-blur" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="22" /></filter>
+      <clipPath id="mac-above"><path d={mac.above} /></clipPath>
+      {mac.jobs.map(({ room }, n) => <clipPath id={`mac-room-${n}`}><path d={room} /></clipPath>)}
+    </defs>
+    <path class="shade" d={mac.whole} transform="translate(0 40)" filter="url(#mac-blur)" />
+    <path d={mac.shell} fill="url(#mac-shell)" />
+    <path d={mac.hole} fill="url(#mac-hole)" />
+    <path d={mac.floor} fill="#0b49c4" fill-opacity=".7" />
+    <path d={mac.rim} fill="#fff" />
+  </svg>
+  <svg viewBox={view}>
+    <g clip-path="url(#mac-above)">
+      {mac.jobs.map(({ place, walls, top }, n) => (
+        <path class="place" d={place} />
+        <g clip-path={`url(#mac-room-${n})`}><g class="job"><path d={walls} fill="url(#mac-walls)" /><path d={top} fill="url(#mac-top)" /></g></g>
+      ))}
+    </g>
+  </svg>
+  <svg viewBox={view}>
+    <path d={mac.frontRim} fill="#fff" />
+    <g class="eyes" fill="#1c6df2">{mac.eyes.map(eye => <path d={eye} />)}</g>
+    <path class="light" d={mac.light} fill="#1c6df2" />
+  </svg>
+</div>
+
+<style>
+  .mac { position: relative; }
+  svg { width: 100%; overflow: visible; }
+  svg + svg { position: absolute; inset: 0; }
+  .shade { fill: #0033a0; fill-opacity: .4; }
+  .place { fill: none; stroke: #ffffff; stroke-opacity: .7; stroke-width: 6; stroke-dasharray: 17 15; stroke-linecap: round; }
+  .eyes path { transform-box: fill-box; transform-origin: center; }
+</style>
+
+<script>
+  import { bringToLife, move, type Gesture } from '../life/director'
+  import { blink } from '../life/face'
+
+  const up = (picture: HTMLElement, heights: number) => `translateY(${-heights * Number(picture.dataset['height'])}px)`
+  const jobs = (picture: HTMLElement) => [...picture.querySelectorAll('.job')]
+  const eyes = (picture: HTMLElement) => Promise.all([...picture.querySelectorAll('.eyes path')].map(eye => blink(eye, 1)))
+  let turn = 1
+
+  /** One job is done and leaves. A moment later the next one takes its place. */
+  const change: Gesture = async picture => {
+    const job = jobs(picture)[turn % 4]
+    turn += 1
+    const isGone = up(picture, -1.42)
+    if (!job) return
+    await Promise.all([
+      move(job, [
+        { transform: 'none', easing: 'cubic-bezier(.5, 0, .75, 0)' },
+        { transform: isGone, offset: 0.26 },
+        { transform: isGone, offset: 0.55, easing: 'cubic-bezier(.16, 1, .3, 1)' },
+        { transform: 'none' },
+      ], 4200),
+      move(picture.querySelector('.light')!, [{ opacity: 1 }, { opacity: 0.25, offset: 0.3 }, { opacity: 0.25, offset: 0.55 }, { opacity: 1, offset: 0.62 }, { opacity: 1 }], 4200),
+    ])
+    await eyes(picture)
+  }
+
+  /** The jobs look out of the Mac, one after the other. */
+  const peek: Gesture = picture =>
+    Promise.all(jobs(picture).map((job, n) =>
+      move(job, [{ transform: 'none' }, { transform: up(picture, 0.16), offset: 0.4 }, { transform: 'none' }], 1500, { delay: n * 170 }),
+    ))
+
+  bringToLife('mac', eyes, change, eyes, peek)
+</script>

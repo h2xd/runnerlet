@@ -1,0 +1,42 @@
+---
+/** The pictures of this page move by themselves. This stops them, and keeps it that way. */
+---
+<button class="hold" type="button" hidden>
+  <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="pause" d="M4 3.5A1.5 1.5 0 0 1 5.5 2h.5A1.5 1.5 0 0 1 7.5 3.5v11A1.5 1.5 0 0 1 6 16h-.5A1.5 1.5 0 0 1 4 14.5zM10.5 3.5A1.5 1.5 0 0 1 12 2h.5A1.5 1.5 0 0 1 14 3.5v11a1.5 1.5 0 0 1-1.5 1.5H12a1.5 1.5 0 0 1-1.5-1.5z" /><path class="play" d="M4 2.6c0-1 1.1-1.6 2-1.1l9.6 6.3c.8.5.8 1.8 0 2.3L6 16.5c-.9.5-2-.1-2-1.1z" /></svg>
+  <span>Hold still, please</span>
+</button>
+
+<style>
+  .hold { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin-top: .5rem; padding: 0; border: 0; background: none; color: var(--link); font: 500 1rem/1.2 var(--font-text); cursor: pointer; }
+  .hold[hidden] { display: none; }
+  .hold:hover span { text-decoration: underline; text-underline-offset: .2em; }
+  svg { width: .9375rem; height: .9375rem; }
+  .play, .is-held .pause { display: none; }
+  .is-held .play { display: inline; }
+  @media (prefers-reduced-motion: reduce) { .hold.hold { display: none; } }
+</style>
+
+<script>
+  import { hold } from '../life/director'
+
+  const button = document.querySelector<HTMLButtonElement>('.hold')!
+  const label = button.querySelector('span')!
+  const memory = 'pictures-hold-still'
+  // Some browsers refuse to remember anything. The button works all the same.
+  const remember = (work: () => void) => { try { work() } catch {} }
+  let isHeld = false
+  remember(() => { isHeld = localStorage.getItem(memory) !== null })
+
+  const show = () => {
+    hold(isHeld)
+    button.classList.toggle('is-held', isHeld)
+    label.textContent = isHeld ? 'You may move again' : 'Hold still, please'
+  }
+  button.addEventListener('click', () => {
+    isHeld = !isHeld
+    remember(() => isHeld ? localStorage.setItem(memory, 'yes') : localStorage.removeItem(memory))
+    show()
+  })
+  button.hidden = false
+  show()
+</script>

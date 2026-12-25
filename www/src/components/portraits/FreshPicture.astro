@@ -1,0 +1,54 @@
+---
+import Job from './Job.astro'
+import Portrait from './Portrait.astro'
+---
+<Portrait name="fresh" width={411}>
+  <rect class="ground" y="232" width="411" height="68" />
+  <rect class="dashed free" x="68" y="108" width="124" height="124" rx="34" pathLength="18" />
+  <rect class="walls" x="68" y="108" width="124" height="124" rx="34" opacity="0" />
+  <rect class="walls" x="219" y="108" width="124" height="124" rx="34" />
+  <Job x={250} y={201} size={62} class="resident" />
+  <Job x={-71} y={201} size={62} class="traveler" />
+</Portrait>
+
+<style>
+  .free { stroke-dasharray: .5; }
+  .walls { fill: rgb(255 255 255 / .2); stroke: #ffffff; stroke-width: 7; }
+</style>
+
+<script>
+  import { bringToLife, move, wait } from '../../life/director'
+  import { blink, look } from '../../life/face'
+  import { job, jump, reset, setDone, walk } from '../../life/job'
+  import { goOn, onVisit } from '../../life/story'
+
+  const resident = (picture: HTMLElement) => picture.querySelector('.resident .eyes')
+  /** The free place becomes its room, and nothing of it stays. */
+  onVisit('fresh', async picture => {
+    const guest = job(picture), free = picture.querySelector('.free')!, walls = picture.querySelector<SVGElement>('.walls')!
+    await walk(guest, 170, 1300)
+    await move(walls, [{ opacity: 0 }, { opacity: 1 }], 260)
+    walls.style.opacity = '1'
+    free.setAttribute('visibility', 'hidden')
+    await look(guest.eyes, 6, 0, 500)
+    await look(guest.eyes, -6, 0, 500)
+    await wait(500)
+    await setDone(guest, true)
+    await wait(700)
+    free.removeAttribute('visibility')
+    await move(walls, [{ opacity: 1 }, { opacity: 0 }], 260)
+    walls.style.opacity = '0'
+    await jump(guest, 432, -131, 0, 1000)
+    await walk(guest, 540, 500)
+    reset(guest)
+    await setDone(guest, false)
+    void goOn('fresh')
+  })
+
+  bringToLife(
+    'fresh',
+    picture => blink(resident(picture)),
+    picture => look(resident(picture), -7, 1),
+    picture => move(picture.querySelector('.free')!, [{ strokeDashoffset: 0 }, { strokeDashoffset: -3 }], 3600, { easing: 'ease-in-out' }),
+  )
+</script>

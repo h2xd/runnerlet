@@ -1,0 +1,60 @@
+---
+import Logo from './Logo.astro'
+import { home, letter, site } from '../data/site'
+
+const isLetter = Astro.url.pathname.replace(/\/$/, '') === letter.replace(/\/$/, '')
+---
+<header class="bar">
+  <div>
+    <button class="menu-button" type="button" popovertarget="menu">Menu</button>
+    <nav class="menu" id="menu" popover aria-label="Pages">
+      <a href={`${home}#features`}>Features</a>
+      <a href={`${home}#install`}>Install</a>
+      <a href={`${home}#questions`}>Questions</a>
+      <a href={letter} aria-current={isLetter ? 'page' : undefined}>Letter</a>
+    </nav>
+    <a class="logo" href={home}><Logo /></a>
+    <a class="repo" href={site.repository}>GitHub <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h7.5V10M11 3 2.5 11.5" /></svg></a>
+  </div>
+</header>
+
+<style>
+  /* A menu bar, like the one the app lives in, but of glass. An iPhone fills the strip around its clock with the background color of the bar, and makes it
+     solid from .75 on. The bar begins with that solid color, so there is no edge. It never changes, because the iPhone would keep an old one. */
+  .bar { --glass: .76; position: sticky; top: 0; z-index: 2; background: rgb(from var(--tint) r g b / var(--glass)); }
+  /* From .82 on, white text has a contrast of 4.5 even above a white page. In the bar the gradient adds what is missing. */
+  .bar:has(:popover-open) { --glass: .82; }
+  .bar::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--tint), transparent); backdrop-filter: blur(1.25rem); }
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) { .bar.bar { --glass: 1; } }
+  @supports not (backdrop-filter: blur(1px)) { .bar.bar { --glass: 1; } }
+  .bar > div { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 3.5rem; padding-inline: calc(var(--edge) - .75rem); font-size: 1rem; font-weight: 500; }
+  a, button { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .75rem; border: 0; border-radius: .625rem; background: none; color: #ffffff; font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
+  a:hover, button:hover, [aria-current] { background: var(--press); }
+  :focus-visible { outline-color: #ffffff; outline-offset: -3px; border-radius: .625rem; }
+  .logo { gap: .625rem; font: 700 1.0625rem/1 var(--font-title); letter-spacing: -.01em; }
+  .logo :global(img) { width: 1.875rem; height: 1.875rem; }
+  .repo { justify-self: end; gap: .375rem; }
+  svg { width: .875rem; height: .875rem; }
+  .menu-button { justify-self: start; }
+  @media (min-width: 60rem) {
+    .menu-button { display: none; }
+    .menu[popover] { display: flex; position: static; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: none; overflow: visible; }
+  }
+  @media (max-width: 59.99rem) {
+    .menu[popover] { position: fixed; inset: 3.5rem 0 auto; width: auto; margin: 0; padding: .25rem calc(var(--edge) - .75rem) 1rem; border: 0; border-radius: 0 0 1.25rem 1.25rem; background: rgb(from var(--tint) r g b / var(--glass)); backdrop-filter: blur(1.25rem); box-shadow: 0 1.5rem 2.5rem -.75rem rgb(0 34 110 / .45); font-size: 1.125rem; }
+    .menu:popover-open { display: grid; }
+    .menu a { min-height: 3.25rem; }
+  }
+  @media (max-width: 23rem) {
+    a, button { padding-inline: .5rem; }
+    .logo { gap: .375rem; font-size: .9375rem; }
+    .repo svg { display: none; }
+  }
+</style>
+
+<script>
+  const menu = document.querySelector<HTMLElement>('#menu')!
+  menu.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('a') && menu.matches(':popover-open')) menu.hidePopover()
+  })
+</script>

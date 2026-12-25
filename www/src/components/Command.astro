@@ -1,0 +1,40 @@
+---
+interface Props { code: string }
+const { code } = Astro.props
+/** So that a screen reader tells the buttons apart. */
+const id = `command-${code.replace(/\W+/g, '-')}`
+// On a phone a long command goes on in the next line, after a space or a folder.
+const words = code.split(' ').map(word => word.split(/(?<=[^/.]\/)(?!\/)/))
+---
+<div class="command"><code id={id}>{words.map((parts, i) => <>{i > 0 && ' '}{parts.map(part => <span>{part}</span>)}</>)}</code><button type="button" data-copy aria-describedby={id} hidden>Copy</button><span class="unseen" role="status"></span></div>
+
+<style>
+  .command { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem .5rem .5rem 1.25rem; border-radius: var(--radius); background: var(--code); }
+  code { min-width: 0; padding-block: .5rem; color: #ffffff; font-size: clamp(.8rem, .3rem + 2.5vw, 1.0625rem); line-height: 1.4; overflow-wrap: anywhere; }
+  code span { display: inline-block; }
+  button { flex: none; min-width: 5.5rem; min-height: 2.75rem; padding-inline: 1rem; border: 0; border-radius: .75rem; background: #ffffff; color: #0a4fe0; font: 600 1rem/1 var(--font-text); cursor: pointer; transition: background-color .15s, scale .15s; }
+  button:hover { background: #dfebff; }
+  button:active { scale: .96; }
+  button:focus-visible { outline-color: #ffffff; border-radius: .75rem; }
+</style>
+
+<script>
+  const timers = new WeakMap<HTMLButtonElement, number>()
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const command = button.parentElement!
+    const code = command.querySelector('code')!, status = command.querySelector('[role=status]')!
+    button.hidden = false
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent)
+        button.textContent = status.textContent = 'Copied'
+      } catch {
+        getSelection()?.selectAllChildren(code)
+        button.textContent = 'Press ⌘C'
+        status.textContent = 'The command is selected. Press Command and C.'
+      }
+      clearTimeout(timers.get(button))
+      timers.set(button, setTimeout(() => { button.textContent = 'Copy'; status.textContent = '' }, 2200))
+    })
+  }
+</script>

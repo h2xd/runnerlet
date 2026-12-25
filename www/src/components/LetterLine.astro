@@ -1,0 +1,23 @@
+---
+import Pill from './Pill.astro'
+import Stop from './Stop.astro'
+import { letter } from '../data/site'
+---
+<section class="line blue" aria-label="From the letter">
+  <div class="wrap">
+    <blockquote cite={letter}>
+      <p>They made it, and then they gave it <Stop word="away" /></p>
+      <p>Nobody sent me a bill. Nobody asked what I wanted it for.</p>
+    </blockquote>
+    <p class="more"><Pill href={letter}>Read the letter</Pill> <cite>From “A love letter to open source”</cite></p>
+  </div>
+</section>
+
+<style>
+  .line { padding-block: clamp(8rem, 13vw, 12rem) clamp(5rem, 9vw, 8rem); }
+  .wrap { container-type: inline-size; }
+  blockquote p:first-child { font: 800 calc(100cqw / 9.1)/1 var(--font-title); letter-spacing: -.035em; }
+  blockquote p + p { margin-top: clamp(2rem, 4vw, 3.5rem); font-size: clamp(1.375rem, 1rem + 1.3vw, 2rem); line-height: 1.35; }
+  .more { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
+  cite { font-style: normal; }
+</style>

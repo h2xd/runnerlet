@@ -1,0 +1,63 @@
+---
+import Command from './Command.astro'
+import InstallPicture from './portraits/InstallPicture.astro'
+import Pill from './Pill.astro'
+import Stop from './Stop.astro'
+import { site } from '../data/site'
+---
+<section class="install blue" id="install">
+  <div class="wrap">
+    <div class="words">
+      <h2>How to <Stop word="install" /></h2>
+      <ol>
+        <li>
+          <h3>Download it from GitHub.</h3>
+          <div class="how">
+            <p>For a Mac with Apple silicon and macOS&nbsp;26 or newer.</p>
+            <Pill icon="download" href={site.download}>Download Runnerlet</Pill>
+          </div>
+        </li>
+        <li>
+          <h3>Drag it into Applications.</h3>
+          <div class="how">
+            <p>Open the .dmg file. The folder is right next to the app.</p>
+          </div>
+        </li>
+        <li>
+          <h3>Open it, and follow along.</h3>
+          <div class="how">
+            <p>It installs Apple’s container tool, connects to GitHub, builds an image, and leads you to your first job.</p>
+            {!site.isNotarized && <p class="note">The first time, macOS blocks the app. Press Done. Then open System Settings, Privacy &amp;&nbsp;Security, scroll down and press Open&nbsp;Anyway.</p>}
+          </div>
+        </li>
+      </ol>
+    </div>
+    <div class="picture">
+      <InstallPicture />
+      <div class="own">
+        <h3>Rather build it yourself?</h3>
+        <p>You do not need Xcode. Wait until the first command is done.</p>
+        <Command code="xcode-select --install" />
+        <Command code={`git clone ${site.repository}`} />
+        <Command code="./runnerlet/scripts/install.sh" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .install { padding-block: var(--section); }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3.5rem calc(var(--gap) * 3); align-items: start; }
+  ol { display: grid; gap: 3.25rem; margin-top: clamp(2.25rem, 4vw, 3.5rem); counter-reset: step; }
+  /* The number stands on a job, and next to the middle of its title, also when that has two lines. It takes no height from the row. */
+  li { display: grid; grid-template-columns: 2.75rem 1fr; gap: .75rem 1.25rem; counter-increment: step; }
+  li::before { content: counter(step); display: grid; place-items: center; align-self: center; width: 2.75rem; height: 2.75rem; margin-block: -1rem; border-radius: .8125rem; background: #ffffff; color: #0a4fe0; font: 800 1.25rem/1 var(--font-title); }
+  h3 { align-self: center; font-size: 1.375rem; text-box: trim-both cap alphabetic; }
+  .how { grid-column: 2; }
+  li :global(.pill) { margin-top: 1.25rem; }
+  .note { margin-top: .75rem; padding-left: .875rem; border-left: 2px solid rgb(255 255 255 / .5); font-size: 1.0625rem; line-height: 1.5; }
+  .own { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-top: 2.75rem; }
+  .own h3 { font-size: 1.125rem; text-box: normal; }
+  .own p { margin-bottom: .25rem; font-size: 1.0625rem; line-height: 1.5; }
+  @media (min-width: 64rem) { .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

@@ -1,0 +1,77 @@
+---
+import Job from './Job.astro'
+import Portrait from './Portrait.astro'
+---
+<Portrait name="quiet" width={302} isNight>
+  <rect class="ground" x="-150" y="232" width="602" height="68" />
+  <path class="white moon" d="M244 38a27 27 0 1 0 22 41 23 23 0 0 1-22-41z" />
+  <g class="stars"><circle cx="58" cy="52" r="3.5" /><circle cx="206" cy="104" r="2.5" /><circle cx="176" cy="42" r="3" /></g>
+  <g transform="translate(-40 0)">
+    <g class="steam"><path d="M128 116c-9-10 9-17 0-29s8-16 1-25" /><path d="M162 116c-9-10 9-17 0-29s8-16 1-25" /></g>
+    <path class="handle" d="M198 152h12a21 21 0 0 1 0 42h-14" />
+    <path class="white" d="M88 142a8 8 0 0 1 8-8h98a8 8 0 0 1 8 8v42a46 46 0 0 1-46 46h-22a46 46 0 0 1-46-46z" />
+    <g class="asleep"><path d="M118 170q8 8 16 0M156 170q8 8 16 0" /></g>
+    <g class="awake" opacity="0"><rect x="123" y="161" width="7" height="17" rx="3.5" /><rect x="161" y="161" width="7" height="17" rx="3.5" /></g>
+    <rect class="white saucer" x="74" y="230" width="142" height="11" rx="5.5" />
+  </g>
+  <Job x={204} y={241} isAsleep class="napper" />
+  <Job x={-110} y={290} size={44} class="traveler" />
+</Portrait>
+
+<style>
+  .moon { opacity: .92; }
+  .stars { fill: #ffffff; opacity: .75; }
+  .steam path, .handle, .asleep path { fill: none; stroke: #ffffff; stroke-width: 7; stroke-linecap: round; }
+  .steam path { stroke-width: 6; opacity: .75; }
+  .handle { stroke-width: 11; }
+  .asleep path { stroke: #1c6df2; stroke-width: 5; }
+  .awake { fill: #1c6df2; }
+  .saucer { fill: #a9ccff; }
+</style>
+
+<script>
+  import { bringToLife, move, wait, type Gesture } from '../../life/director'
+  import { look } from '../../life/face'
+  import { job, reset, walk } from '../../life/job'
+  import { goOn, onVisit } from '../../life/story'
+
+  const steam: Gesture = picture =>
+    Promise.all([...picture.querySelectorAll('.steam path')].map((path, n) =>
+      move(path, [
+        { transform: 'none', opacity: 0.75 },
+        { transform: 'translate(3px, -20px)', opacity: 0, offset: 0.42 },
+        { transform: 'translate(-2px, 20px)', opacity: 0, offset: 0.5 },
+        { transform: 'none', opacity: 0.75 },
+      ], 4200, { delay: n * 420 }),
+    ))
+
+  /** The cup opens its eyes, looks from one place to another, and sleeps on. */
+  const wake = (picture: HTMLElement, from: number, to: number, duration: number) => {
+    const [start, end] = [from, to].map(x => ({ transform: `translateX(${x}px)` }))
+    const open = Math.min(0.1, 160 / duration)
+    return Promise.all([
+      move(picture.querySelector('.asleep')!, [{ opacity: 1 }, { opacity: 0, offset: open }, { opacity: 0, offset: 1 - open }, { opacity: 1 }], duration),
+      move(picture.querySelector('.awake')!, [{ opacity: 0, ...start }, { opacity: 1, ...start, offset: open }, { opacity: 1, ...end, offset: 1 - open }, { opacity: 0, ...end }], duration),
+    ])
+  }
+
+  const nap: Gesture = picture =>
+    move(job(picture, 'napper').hop, [{ transform: 'none' }, { transform: 'scale(1.03, .93)' }, { transform: 'none' }], 2600, { iterations: 2 })
+
+  const twinkle: Gesture = picture =>
+    Promise.all([...picture.querySelectorAll('.stars circle')].map((star, n) => move(star, [{ opacity: 1 }, { opacity: 0.2 }, { opacity: 1 }], 1500, { delay: n * 380 })))
+
+  /** On its toes, because the others sleep. */
+  const tiptoe: Gesture = async picture => {
+    const guest = job(picture), quietly = { duration: 330, height: 4 }
+    await walk(guest, 150, 1900, quietly)
+    await look(guest.eyes, 3, -7, 900)
+    await Promise.all([walk(guest, 470, 3600, quietly), wait(500).then(() => wake(picture, 0, 8, 2600)), nap(picture)])
+    reset(guest)
+    void goOn('quiet')
+  }
+
+  onVisit('quiet', tiptoe)
+  // On a phone, the first pictures are out of sight here. So the second half of the story can also begin with this one.
+  bringToLife('quiet', nap, steam, tiptoe, picture => wake(picture, 0, 8, 2000), twinkle)
+</script>

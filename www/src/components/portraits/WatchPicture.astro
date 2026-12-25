@@ -1,0 +1,68 @@
+---
+import Job from './Job.astro'
+import Portrait from './Portrait.astro'
+
+const bars = [34, 52, 26]
+---
+<Portrait name="watch" width={411}>
+  <rect class="ground" y="230" width="411" height="70" />
+  <path class="dashed wire" d="M164 90C188 26 300 16 316 108" />
+  <rect class="screen" x="72" y="106" width="166" height="110" rx="15" />
+  <g class="bars">{bars.map((height, n) => <rect x={155 + n * 21} y={188 - height} width="15" height={height} rx="5.5" />)}</g>
+  <Job x={98} y={188} size={46} class="mirror" />
+  <path class="white" d="M50 216h210v2a12 12 0 0 1-12 12H62a12 12 0 0 1-12-12z" />
+  <rect class="white" x="270" y="176" width="94" height="54" rx="17" />
+  <g class="eyes mini"><rect x="284" y="194" width="6" height="15" rx="3" /><rect x="299" y="194" width="6" height="15" rx="3" /></g>
+  <circle class="light" cx="348" cy="202" r="3.5" />
+  <Job x={293} y={172} size={48} class="worker" />
+  <Job x={-60} y={284} size={46} class="traveler" />
+</Portrait>
+
+<style>
+  .wire { stroke-dasharray: 11; }
+  .screen { fill: #0b49c4; stroke: #ffffff; stroke-width: 9; }
+  .bars rect { fill: #ffffff; transform-box: fill-box; transform-origin: bottom; }
+  .light { fill: #1c6df2; }
+</style>
+
+<script>
+  import { bringToLife, move, wait, type Gesture } from '../../life/director'
+  import { blink, look } from '../../life/face'
+  import { bounce, job, reset, walk, type Job } from '../../life/job'
+  import { goOn, onVisit } from '../../life/story'
+
+  const mini = (picture: HTMLElement) => picture.querySelector('.eyes.mini')
+
+  /** The job on the Mac mini and its picture on the other Mac do the same. */
+  const both = (picture: HTMLElement, act: (job: Job) => Promise<unknown>) =>
+    Promise.all([act(job(picture, 'worker')), wait(140).then(() => act(job(picture, 'mirror')))])
+
+  const load = (picture: HTMLElement) =>
+    Promise.all([...picture.querySelectorAll('.bars rect')].map((bar, n) =>
+      move(bar, [{ transform: 'none' }, { transform: `scaleY(${[1.5, 0.55, 2.1][n]})`, offset: 0.35 }, { transform: `scaleY(${[0.8, 1.15, 1.4][n]})`, offset: 0.7 }, { transform: 'none' }], 3200, { delay: 300 + n * 90 }),
+    ))
+
+  /** What happens on the Mac mini shows on the screen of the other Mac. */
+  const report: Gesture = async picture => {
+    await Promise.all([
+      look(mini(picture), -4, -3, 3200),
+      move(picture.querySelector('.wire')!, [{ strokeDashoffset: 0 }, { strokeDashoffset: 88 }], 3200),
+      load(picture),
+      both(picture, bounce),
+    ])
+    await blink(mini(picture))
+  }
+
+  /** It sees the other one on the screen, and says hello. */
+  onVisit('watch', async picture => {
+    const guest = job(picture)
+    await walk(guest, 188, 1900)
+    await look(guest.eyes, 0, -7, 800)
+    await Promise.all([bounce(guest), wait(420).then(() => both(picture, bounce)), load(picture)])
+    await Promise.all([walk(guest, 500, 2400), look(mini(picture), 0, 5, 2000), both(picture, ({ eyes }) => look(eyes, 4, 7, 1800))])
+    reset(guest)
+    void goOn('watch')
+  })
+
+  bringToLife('watch', picture => both(picture, ({ eyes }) => blink(eyes, 1)), report)
+</script>

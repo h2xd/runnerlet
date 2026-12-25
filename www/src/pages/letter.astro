@@ -1,0 +1,44 @@
+---
+import { Image } from 'astro:assets'
+import Page from '../layouts/Page.astro'
+import Stop from '../components/Stop.astro'
+import icon from '../images/icon.webp'
+---
+<Page title="A love letter to open source, from Runnerlet" description="Why open technology matters, from the maker of Runnerlet: I can read how a thing works, change the part that does not fit, and use all of what I have.">
+  <article class="blue">
+    <div class="wrap">
+      <h1>A love letter to open <Stop word="source" /></h1>
+      <div class="words">
+        <p>Dear open source,</p>
+        <p>almost everything I use at work was made by people I have never met. The Linux inside every job. The language this app is written in. The small database that remembers what happened. They made it, and then they gave it away. Nobody sent me a bill. Nobody asked what I wanted it for.</p>
+        <p>There is a computer on my desk that can do a lot, and most of the day it waits. And yet we pay by the minute for computers that we will never see.</p>
+        <p>Open technology lets me open the lid. I can read how a thing works. I can change the part that does not fit. When a company changes its mind, I still have what I built.</p>
+        <p class="loud"><strong>Liberation is a big <Stop word="word" /></strong> <span>I mean something small by it: this is mine, I understand it, and I can use all of it.</span></p>
+        <p class="loud"><strong>So use all your <Stop word="capacity" /></strong> <span>The cores you already paid for. The free evening. The idea you have not shown to anybody, because it is not finished yet. Open source was never finished either, and it runs half the world.</span></p>
+        <p>This is my part of it. A small app that lets your own Mac do the work. Read it, take it apart, make it better, and pass it on.</p>
+        <p class="loud"><strong>Thank you for <Stop word="everything" /></strong></p>
+        <p class="sign-off"><Image src={icon} alt="" width={72} height={72} densities={[1, 2, 3]} />h2xd</p>
+      </div>
+    </div>
+  </article>
+</Page>
+
+<style>
+  article { padding-block: clamp(5rem, 9vw, 8rem) clamp(5rem, 10vw, 9rem); }
+  .wrap { container-type: inline-size; }
+  h1 { max-width: 11em; font-size: min(calc(100cqw / 9.35), 8.5rem); font-weight: 800; line-height: 1; letter-spacing: -.035em; }
+  .words { display: grid; gap: 1.5em var(--gap); margin-top: clamp(3.5rem, 7vw, 7rem); font-size: clamp(1.3125rem, 1.05rem + .95vw, 1.75rem); line-height: 1.5; }
+  .words p { max-width: 35em; }
+  .words .loud { display: grid; gap: .75em var(--gap); max-width: none; margin-top: 2em; }
+  .loud > span { max-width: 35em; }
+  strong { font: 800 clamp(2rem, .7rem + 5vw, 5rem)/1.06 var(--font-title); letter-spacing: -.03em; text-wrap: balance; }
+  .sign-off { display: flex; align-items: center; gap: 1.25rem; font: 700 1.5rem/1 var(--font-title); }
+  @media (max-width: 47.99rem) { h1 { font-size: calc(100cqw / 7.6); line-height: 1.03; } }
+  @media (min-width: 64rem) {
+    .words { grid-template-columns: 3fr 9fr; }
+    .words > * { grid-column: 2; }
+    .words .loud { grid-column: 1 / -1; grid-template-columns: subgrid; }
+    strong { grid-column: 1 / -1; }
+    .loud > span { grid-column: 2; }
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+import '../styles/global.css'
+import { Font, getImage } from 'astro:assets'
+import Bar from '../components/Bar.astro'
+import Foot from '../components/Foot.astro'
+import share from '../images/share.webp'
+import { site } from '../data/site'
+
+interface Props { title: string; description?: string }
+const { title, description = site.description } = Astro.props
+/** Some apps that show a link cannot read WebP. */
+const preview = await getImage({ src: share, format: 'jpeg', quality: 88 })
+const here = new URL(Astro.url.pathname, Astro.site)
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0a4be4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1549bf" media="(prefers-color-scheme: dark)" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={here} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Runnerlet" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={here} />
+    <meta property="og:image" content={new URL(preview.src, Astro.site)} />
+    <meta property="og:image:width" content={String(share.width)} />
+    <meta property="og:image:height" content={String(share.height)} />
+    <meta property="og:image:alt" content="Runnerlet, a GitHub Actions runner for your Mac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.png`} />
+    <Font cssVariable="--font-title" preload />
+    <Font cssVariable="--font-text" preload />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <Bar />
+    <main id="main"><slot /></main>
+    <Foot />
+  </body>
+</html>
+
+<style>
+  .skip { position: fixed; top: .5rem; left: .5rem; z-index: 3; padding: .75rem 1rem; border-radius: .75rem; background: #ffffff; color: #0a5cfa; translate: 0 -5rem; }
+  .skip:focus { translate: 0; }
+</style>

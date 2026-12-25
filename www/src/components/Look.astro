@@ -1,0 +1,80 @@
+---
+import AppPicture from './AppPicture.astro'
+import Stop from './Stop.astro'
+
+const large = '(min-width: 64rem) min(71vw, 58rem), 90vw'
+const rings = {
+  desktop: [
+    ...[242.8, 306.2, 753.9, 880.3].map(y => ({ x: 375.6, y, radius: 12.5 })),
+    ...[314, 367.5].map(y => ({ x: 1277.5, y, radius: 12.5 })),
+  ],
+  job: [{ x: 527.1, y: 219.1, radius: 33 }],
+  widgets: [{ x: 80, y: 464, radius: 18 }, { x: 408, y: 588, radius: 18 }],
+}
+const small = '(min-width: 64rem) min(27vw, 22rem), (min-width: 40rem) 45vw, 90vw'
+---
+<section class="white">
+  <div class="wrap">
+    <div class="head">
+      <h2>All of it at a <Stop word="glance" /></h2>
+      <p>A native Mac app, small and quick. App and engine need about 20&nbsp;MB of RAM together, and under 40&nbsp;MB after you opened the panel.</p>
+    </div>
+    <div class="stills">
+      <figure class="first">
+        <AppPicture name="desktop" rings={rings.desktop} sizes="(min-width: 88rem) 80rem, 90vw" alt="Runnerlet on a Mac: the window with two running jobs and the results of the last 14 days, and next to it the open panel below the menu bar" />
+        <figcaption>
+          <h3>It lives in your menu bar.</h3>
+          <p>Jobs, CPU and RAM are always in sight. A click opens the panel, one more click the window.</p>
+        </figcaption>
+      </figure>
+      <div class="pair">
+        <figure>
+          <AppPicture name="job" rings={rings.job} sizes={large} alt="The page of a job with charts for RAM and CPU and the steps from GitHub" />
+          <figcaption>
+            <h3>See every step.</h3>
+            <p>How much RAM and CPU the job uses, how long each step took, and a button to stop it. Also when it is frozen.</p>
+          </figcaption>
+        </figure>
+        <figure class="tall">
+          <AppPicture name="todo" sizes={small} alt="The panel with a list on top, Needs you: renew a token that expires in 5 days, and decide about pull requests from outside. Each has a button." />
+          <figcaption>
+            <h3>It says when it needs you.</h3>
+            <p>A token expires, or an image has to be built. Then it comes first, with a button that solves it.</p>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="pair turned">
+        <figure class="tall">
+          <AppPicture name="widgets" rings={rings.widgets} sizes={small} alt="The panel with widgets for three repositories" />
+          <figcaption>
+            <h3>Your own widgets.</h3>
+            <p>One for each repository. You choose what they show.</p>
+          </figcaption>
+        </figure>
+        <figure>
+          <AppPicture name="limits" sizes={large} alt="The Limits page: jobs at the same time, RAM and CPU cores for each job, how much RAM stays for macOS, and what the last 50 jobs used" />
+          <figcaption>
+            <h3>Limits that learn.</h3>
+            <p>After 50 jobs, the app knows how much RAM and how many cores they really use, and suggests better limits. You decide.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stills { display: grid; gap: clamp(3rem, 5.5vw, 5rem) var(--gap); }
+  figcaption { display: grid; gap: .5rem; margin-top: 1.25rem; max-width: 34rem; }
+  .pair { display: grid; gap: clamp(3rem, 5.5vw, 5rem) var(--gap); }
+  /* A whole panel is taller than a phone. Its lower end is not needed to get the idea. */
+  @media (max-width: 39.99rem) { .tall :global(img) { aspect-ratio: 1 / 1.25; object-fit: cover; object-position: top; border-radius: 1.25rem; } }
+  @media (min-width: 40rem) and (max-width: 63.99rem) { .tall { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); align-items: end; } }
+  @media (min-width: 64rem) {
+    /* A window is 1690 x 1261 and a panel 704 x 1392: with these widths both have the same height. */
+    .pair { grid-template-columns: 1.3402fr .5057fr; gap: var(--gap); }
+    .pair.turned { grid-template-columns: .5057fr 1.3402fr; }
+    .first figcaption { grid-template-columns: 7fr 5fr; gap: var(--gap); max-width: none; }
+    .first h3 { font-size: 1.625rem; }
+  }
+</style>

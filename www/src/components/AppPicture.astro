@@ -1,0 +1,54 @@
+---
+import type { ImageMetadata } from 'astro'
+import { getImage } from 'astro:assets'
+
+/** A picture of the README, light or dark like the page. The rings of running jobs turn in it, as they do in the app. */
+interface Props { name: string; alt: string; sizes: string; rings?: { x: number; y: number; radius: number }[] }
+const { name, alt, sizes, rings = [] } = Astro.props
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../../docs/images/*.webp', { eager: true })
+const original = (file: string) => {
+  const picture = files[`../../../docs/images/${file}.webp`]
+  if (!picture) throw new Error(`There is no picture ${file}.webp in docs/images.`)
+  return picture.default
+}
+const { width } = original(name)
+const load = (file: string) => {
+  const src = original(file)
+  const widths = [480, 768, 1100, 1690].filter(width => width < src.width).concat(src.width > 1100 ? [] : [src.width])
+  return getImage({ src, widths: src.width > 1100 ? [...widths, src.width] : widths, format: 'webp', quality: 82 })
+}
+const [light, dark] = await Promise.all([load(name), load(`${name}-dark`)])
+
+/** The part of the picture below a ring, in the same place and size. */
+const cutOut = ({ x, y, radius }: { x: number; y: number; radius: number }) => {
+  const part = (pixels: number) => `${((pixels / width) * 100).toFixed(3)}cqw`
+  const [left, top, size] = [part(x - radius), part(y - radius), part(radius * 2)]
+  return `left: ${left}; top: ${top}; width: ${size}; height: ${size}; background-position: -${left} -${top}`
+}
+---
+<div class="app" data-life={rings.length > 0 ? 'app' : undefined}>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset={dark.srcSet.attribute} sizes={sizes} />
+  <img src={light.src} srcset={light.srcSet.attribute} sizes={sizes} width={light.attributes.width} height={light.attributes.height} alt={alt} loading="lazy" decoding="async" />
+</picture>
+{rings.map(ring => <i style={cutOut(ring)} />)}
+</div>
+
+<style>
+  .app { position: relative; container-type: inline-size; }
+  img { width: 100%; }
+  i { position: absolute; border-radius: 50%; background-size: 100cqw auto; opacity: 0; }
+</style>
+
+<script>
+  import { bringToLife, move } from '../life/director'
+
+  bringToLife('app', async picture => {
+    const image = picture.querySelector('img')!
+    if (!image.complete) return
+    const rings = [...picture.querySelectorAll('i')]
+    for (const ring of rings) ring.style.backgroundImage = `url("${image.currentSrc}")`
+    await Promise.all(rings.map(ring => move(ring, [{ opacity: 1, transform: 'rotate(0)' }, { opacity: 1, transform: 'rotate(360deg)' }], 1300, { easing: 'linear', iterations: 3 })))
+  })
+</script>

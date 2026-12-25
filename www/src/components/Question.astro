@@ -1,0 +1,28 @@
+---
+interface Props { question: string; answer: string; open: boolean }
+const { question, answer, open } = Astro.props
+---
+<details open={open}>
+  <summary><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" /><path d="M8.5 14h11" /><path class="plus" d="M14 8.5v11" /></svg>{question}</summary>
+  <p set:html={answer} />
+</details>
+
+<style>
+  details { border-top: 1px solid var(--line); }
+  details:last-child { border-bottom: 1px solid var(--line); }
+  summary { display: flex; align-items: center; gap: 1rem; min-height: 4.5rem; padding-block: 1rem; color: var(--ink); font-size: 1.25rem; font-weight: 600; line-height: 1.3; list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  svg { flex: none; width: 1.75rem; height: 1.75rem; }
+  rect { fill: light-dark(#0a5cfa, #ffffff); transition: fill .15s; }
+  summary:hover rect { fill: light-dark(#063fb8, #c9dcff); }
+  path { stroke: light-dark(#ffffff, #0b2d86); stroke-width: 2.5; stroke-linecap: round; }
+  .plus { transform-origin: 14px 14px; }
+  details[open] .plus { transform: rotate(90deg); }
+  p { max-width: 42rem; padding: 0 0 1.75rem 2.75rem; }
+  details::details-content { interpolate-size: allow-keywords; overflow: clip; contain: layout; }
+  details:not([open])::details-content { block-size: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content { transition: block-size .3s ease-out, content-visibility .3s allow-discrete; }
+    .plus { transition: transform .3s var(--land); }
+  }
+</style>

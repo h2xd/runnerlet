@@ -1,0 +1,29 @@
+---
+import { home, letter, site } from '../data/site'
+---
+<footer class="foot blue">
+  <div class="wrap">
+    <p>Thank you to the people behind Apple’s <a href="https://github.com/apple/container">container</a>, the <a href="https://github.com/actions/runner">GitHub Actions runner</a> and <a href="https://sqlite.org">SQLite</a>. They do much of the work here. And to you, for reading this far.</p>
+    <ul>
+      <li><a href={site.repository}>Repository</a></li>
+      <li><a href={site.releases}>What’s new</a></li>
+      <li><a href={`${home}#ideas`}>Ideas and bugs</a></li>
+      <li><a href={site.conduct}>Code of conduct</a></li>
+      <li><a href={site.license}>MIT license</a></li>
+      <li><a href={letter}>Letter</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  /* The blue of the letter goes on, nothing new starts. */
+  .foot { padding-block: 2.5rem 3rem; background: var(--deep); font-size: 1.0625rem; }
+  .wrap { display: grid; gap: 2rem var(--gap); padding-top: 2.5rem; border-top: 1px solid rgb(255 255 255 / .35); }
+  p { max-width: 38rem; }
+  ul { display: flex; flex-wrap: wrap; gap: 0 2rem; }
+  li a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  @media (min-width: 64rem) {
+    .wrap { grid-template-columns: 7fr 5fr; }
+    ul { justify-content: end; align-content: start; margin-top: -.5rem; }
+  }
+</style>

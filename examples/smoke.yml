@@ -1,0 +1,11 @@
+name: Runnerlet smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/**"]
+jobs:
+  smoke:
+    runs-on: mac-mini
+    steps:
+      - uses: actions/checkout@v5
+      - run: uname -srm && nproc && grep MemTotal /proc/meminfo

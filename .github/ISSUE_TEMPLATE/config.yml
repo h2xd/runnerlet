@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discuss a bigger idea
+    url: https://github.com/h2xd/runnerlet/discussions/categories/ideas
+    about: For example jobs for macOS, to build apps for the iPhone. Join a topic, or start one.
+  - name: Ask a question
+    url: https://github.com/h2xd/runnerlet/discussions/categories/q-a
+    about: How something works, or how others use it. Maybe the answer is there already.
+  - name: Report a security problem in private
+    url: https://github.com/h2xd/runnerlet/security/advisories/new
+    about: Please do not create an issue for it, because everybody can read those.

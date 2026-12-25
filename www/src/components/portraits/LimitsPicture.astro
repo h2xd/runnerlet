@@ -1,0 +1,65 @@
+---
+import Portrait from './Portrait.astro'
+import Job from './Job.astro'
+
+const levels = [52, 88, 34, 70, 44]
+---
+<Portrait name="limits" width={520}>
+  <clipPath id="tube"><rect y="52" width="60" height="196" rx="21" /></clipPath>
+  {levels.map((level, n) => (
+    <g transform={`translate(${78 + n * 76} 0)`} class="tube" clip-path="url(#tube)">
+      <rect class="glass" y="52" width="60" height="196" rx="21" />
+      <g class="level"><rect class="used" y={242 - level} width="60" height="260" /><Job x={6} y={242 - level + 24} size={48} /></g>
+    </g>
+  ))}
+  <path class="dashed limit" d="M-59 96H580" />
+  <Job x={-60} y={93} size={48} class="traveler" />
+</Portrait>
+
+<style>
+  .limit { stroke-dasharray: 11; }
+  .glass { fill: rgb(0 32 120 / .24); }
+  .used { fill: #a9ccff; }
+</style>
+
+<script>
+  import { bringToLife, move, wait, type Gesture } from '../../life/director'
+  import { blink, look } from '../../life/face'
+  import { job, reset, walk, wobble } from '../../life/job'
+  import { onVisit } from '../../life/story'
+
+  const tubes = (picture: HTMLElement) => [...picture.querySelectorAll('.tube')]
+  let turn = 1
+
+  /** A job wants more, comes up to the line, and has to turn around there. */
+  const push: Gesture = async picture => {
+    const tube = tubes(picture)[turn % 5]
+    turn += 2
+    const level = tube?.querySelector<SVGGElement>('.level')
+    if (!tube || !level) return
+    const room = level.querySelector<SVGRectElement>('.used')!.y.baseVal.value - 24 - 101
+    await Promise.all([
+      move(level, [
+        { transform: 'none' },
+        { transform: `translateY(${-room}px)`, offset: 0.42, easing: 'ease-out' },
+        { transform: `translateY(${7 - room}px)`, offset: 0.49, easing: 'ease-in' },
+        { transform: `translateY(${-room}px)`, offset: 0.56 },
+        { transform: 'none' },
+      ], 3600),
+      move(picture.querySelector('.limit')!, [{ transform: 'none', offset: 0 }, { transform: 'none', offset: 0.41 }, { transform: 'translateY(-3px)', offset: 0.45 }, { transform: 'none', offset: 0.5 }, { transform: 'none', offset: 1 }], 3600),
+      look(tube.querySelector('.eyes'), 0, -7, 1700),
+    ])
+  }
+
+  /** Over the heads of the others, on the line that holds. */
+  onVisit('limits', async picture => {
+    const guest = job(picture), [first, second, third, fourth, fifth] = tubes(picture).map(tube => tube.querySelector('.eyes')!)
+    const watchIt = (eyes: Element | undefined, x: number, after: number, duration: number) => wait(after).then(() => look(eyes ?? null, x, -7, duration))
+    await Promise.all([walk(guest, 308, 3000), watchIt(first, 2, 700, 1300), watchIt(second, 2, 1400, 1400), watchIt(third, 0, 2100, 3000), watchIt(fourth, -4, 2500, 2700)])
+    await wobble(guest)
+    await Promise.all([walk(guest, 600, 2800), watchIt(fifth, 2, 700, 1600)])
+    reset(guest)
+  })
+
+  bringToLife('limits', push, picture => Promise.all(tubes(picture).map(tube => blink(tube.querySelector('.eyes'), 1))))
+</script>

@@ -1,0 +1,22 @@
+---
+/** A job: the white block of the icon, seen from the front. The ports of the Mac are its eyes. It stands on y, and gaze is where it looks when nothing happens. */
+interface Props { x: number; y: number; size?: number; gaze?: number; isAsleep?: boolean; class?: string }
+const { x, y, size = 54, gaze = 0, isAsleep = false, class: name, ...scope } = Astro.props
+const part = size / 54
+---
+<g transform={`translate(${x} ${y - size}) scale(${part})`} class:list={[name, { sleeper: isAsleep }]} data-size={size} {...scope}>
+  <g class="walk"><g class="hop">
+    <rect class="white" width="54" height="54" rx="16" />
+    <g class="eyes"><rect x={15.5 + gaze} y="17" width="6" height="15" rx="3" /><rect x={32.5 + gaze} y="17" width="6" height="15" rx="3" /></g>
+    <path class="shut" d="M13.5 25.5q5 5.5 10 0M30.5 25.5q5 5.5 10 0" />
+    <path class="done" d="m16 27.5 8 8 14.5-16.5" />
+  </g></g>
+</g>
+
+<style>
+  .hop { transform-box: fill-box; transform-origin: bottom; }
+  .done, .shut { fill: none; stroke: #1c6df2; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+  .shut { stroke-width: 4.5; }
+  .sleeper .shut { opacity: 1; }
+  .sleeper .eyes { opacity: 0; }
+</style>

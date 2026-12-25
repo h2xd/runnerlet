@@ -1,0 +1,12 @@
+---
+/** The last word of a large title. Its full stop is a job: the white block of the icon, seen from above. */
+interface Props { word: string }
+const { word } = Astro.props
+---
+<span class="end">{word}<span class="stop">.</span></span>
+
+<style>
+  .end { white-space: nowrap; }
+  .stop { display: inline-block; width: .21em; height: .21em; margin-left: .07em; overflow: hidden; border-radius: .06em; background: currentColor; text-indent: 1em; }
+  @media (forced-colors: active) { .stop { background: CanvasText; } }
+</style>

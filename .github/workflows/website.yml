@@ -1,0 +1,38 @@
+# Builds www and publishes it on GitHub Pages. It needs one setting: Settings, Pages, Source, "GitHub Actions".
+name: Website
+
+on:
+  push:
+    branches: [main]
+    # The site takes its pictures and the film from docs.
+    paths: [www/**, docs/images/**, docs/film.mp4, .github/workflows/website.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: withastro/action@v6
+        with:
+          path: www
+          node-version: 24
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

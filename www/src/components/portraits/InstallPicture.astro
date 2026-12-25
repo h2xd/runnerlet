@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets'
+import icon from '../../images/icon.webp'
+---
+<div class="disk" data-life="disk" aria-hidden="true">
+  <div class="title"><i></i><i></i><i></i><span>Runnerlet</span></div>
+  <div class="inside">
+    <figure>
+      <div class="app"><Image src={icon} alt="" width={128} height={128} densities={[1, 2]} /></div>
+      <figcaption>Runnerlet</figcaption>
+    </figure>
+    <svg class="arrow" viewBox="0 0 90 30"><path d="M3 15h72M66 4l13 11-13 11" /></svg>
+    <figure>
+      <svg class="folder" viewBox="0 0 128 128"><path class="back" d="M12 36a14 14 0 0 1 14-14h23c5 0 8 2 11 5l5 6h37a14 14 0 0 1 14 14v45H12z" /><rect class="front" x="12" y="44" width="104" height="66" rx="14" /><g class="slots"><rect x="46" y="59" width="16" height="16" rx="5" /><rect x="66" y="59" width="16" height="16" rx="5" /><rect x="46" y="79" width="16" height="16" rx="5" /><rect class="new" x="66" y="79" width="16" height="16" rx="5" /></g></svg>
+      <figcaption>Applications</figcaption>
+    </figure>
+  </div>
+</div>
+
+<style>
+  .disk { container-type: inline-size; border-radius: 1.375rem; background: light-dark(#ffffff, #0a2670); color: light-dark(#061a4f, #ffffff); box-shadow: 0 2.5rem 5rem -1.5rem rgb(0 30 110 / .55), inset 0 0 0 1px light-dark(transparent, rgb(255 255 255 / .16)); }
+  .title { display: flex; align-items: center; gap: .5rem; padding: 1rem 1.125rem; font: 600 .9375rem/1 -apple-system, var(--font-text); }
+  .title i { width: .75rem; height: .75rem; border-radius: 50%; background: light-dark(#d3e0f7, #35549f); }
+  .title span { flex: 1; margin-right: 3.25rem; text-align: center; }
+  .inside { display: grid; grid-template-columns: 1fr 15cqw 1fr; align-items: center; justify-items: center; padding: 6cqw 7cqw 9cqw; }
+  figure { display: grid; justify-items: center; gap: .75rem; }
+  figcaption { font: 500 max(.875rem, 2.8cqw)/1.2 -apple-system, var(--font-text); }
+  .app, .folder { width: 25cqw; }
+  .app { position: relative; z-index: 1; }
+  .app :global(img) { width: 100%; height: auto; }
+  .arrow { width: 100%; margin-bottom: 2rem; }
+  .arrow path { fill: none; stroke: light-dark(#9fbdf0, #6f97ec); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .back { fill: #2f86f8; }
+  .front { fill: #5ea6ff; }
+  .slots rect { fill: #ffffff; }
+  .folder { transform-origin: 50% 85%; }
+</style>
+
+<script>
+  import { bringToLife, move, type Gesture } from '../../life/director'
+
+  /** The app goes into the folder, which has one place more for a moment. Then all is as before. */
+  const install: Gesture = async picture => {
+    const app = picture.querySelector<HTMLElement>('.app')!, folder = picture.querySelector('.folder')!, place = picture.querySelector('.new')!
+    const way = folder.getBoundingClientRect().left - app.getBoundingClientRect().left
+    void move(place, [{ opacity: 1 }, { opacity: 0.25, offset: 0.06 }, { opacity: 0.25, offset: 0.36 }, { opacity: 1, offset: 0.42 }, { opacity: 1 }], 3800)
+    void move(folder, [{ transform: 'none' }, { transform: 'scale(1.07, .95)' }, { transform: 'none' }], 320, { delay: 1330 })
+    await move(app, [
+      { transform: 'none', opacity: 1, easing: 'cubic-bezier(.6, 0, .3, 1)' },
+      { transform: `translate(${way * 0.96}px, 3%) scale(.62)`, opacity: 1, offset: 0.32 },
+      { transform: `translate(${way}px, 6%) scale(.2)`, opacity: 0, offset: 0.38 },
+      { transform: 'scale(.92)', opacity: 0, offset: 0.72, easing: 'cubic-bezier(.16, 1, .3, 1)' },
+      { transform: 'none', opacity: 1 },
+    ], 3800)
+  }
+
+  bringToLife('disk', install)
+</script>

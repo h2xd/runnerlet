@@ -1,0 +1,24 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+interface Props extends HTMLAttributes<'a'> { icon?: 'play' | 'download' | undefined }
+const { icon, href, ...rest } = Astro.props
+const Tag = (href ? 'a' : 'button') as 'a'
+const attributes = href ? { href } : { type: 'button' }
+---
+<Tag class="pill" {...attributes} {...rest}>
+  {icon === 'play' && <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M4 2.6c0-1 1.1-1.6 2-1.1l9.6 6.3c.8.5.8 1.8 0 2.3L6 16.5c-.9.5-2-.1-2-1.1z" /></svg>}
+  {icon === 'download' && <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="arrow"><path d="M9 2.2v8.6M5.2 7.4 9 11.2l3.8-3.8" /></g><path d="M2.4 12.6v1.6c0 .9.7 1.6 1.6 1.6h10c.9 0 1.6-.7 1.6-1.6v-1.6" /></svg>}
+  <slot />
+</Tag>
+
+<style>
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: .625rem; min-height: 3.25rem; padding-inline: 1.375rem 1.5rem; border: 0; border-radius: 1rem; background: var(--pill); color: var(--on-pill); font: 600 1.125rem/1.2 var(--font-text); text-decoration: none; cursor: pointer; box-shadow: 0 .75rem 1.75rem -.5rem rgb(0 34 110 / .45); transition: background-color .15s, scale .15s; }
+  .pill:hover { background: var(--pill-near); }
+  .pill:active { scale: .97; }
+  .pill:focus-visible { border-radius: 1rem; }
+  svg { flex: none; width: 1.125rem; height: 1.125rem; overflow: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    .arrow { transition: translate .25s var(--land); }
+    .pill:hover .arrow { translate: 0 1.5px; }
+  }
+</style>
