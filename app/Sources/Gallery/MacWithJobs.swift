@@ -38,7 +38,7 @@ struct MacWithJobs: View {
             MacShell(eye: eye, unit: unit, height: Self.height, room: room, holeRadius: holeRadius, radius: holeRadius + wall) { hole in
                 content.clipShape(Path(hole))
             }
-            if !isSmall { ports }
+            if !isSmall { MacPorts(eye: eye, height: Self.height, ports: Self.ports) }
             if let arriving { above(arriving) }
         }
         .frame(width: 824 * unit, height: 824 * unit)
@@ -84,10 +84,10 @@ struct MacWithJobs: View {
         }
     }
 
-    private var ports: some View {
+    static let ports: [(size: CGSize, x: CGFloat)] = {
         let (port, light) = (CGSize(width: 0.06, height: 0.15), CGSize(width: 0.075, height: 0.075))
-        return MacPorts(eye: eye, height: Self.height, ports: [(port, -0.46), (port, -0.28), (light, 0.40)])
-    }
+        return [(port, -0.46), (port, -0.28), (light, 0.40)]
+    }()
 }
 
 /// A job outside of the Mac. Its walls are white like those of the Mac. The

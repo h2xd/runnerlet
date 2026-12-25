@@ -41,6 +41,7 @@ func readmePictures() async throws {
         steps = link.snapshot?.cpu.jobs ?? 0 < 0.05 ? 0 : steps + 1
         try await Task.sleep(for: .seconds(0.1))
     }
+    if wanted.contains("release") { try await saveRelease(single) }
     try await readme("panel", panel: single, lastJobs: 2)
     try await readme("repos", single, at: Place(.repos))
     try await readme("images", single, at: Place(.images))

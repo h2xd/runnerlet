@@ -65,10 +65,6 @@ Task {
             try saveShare()
             exit(0)
         }
-        if wanted == ["release"] {
-            try saveRelease()
-            exit(0)
-        }
         if wanted == ["disk-window"] {
             try DiskWindow.write(to: folder)
             exit(0)

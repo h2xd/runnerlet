@@ -12,16 +12,16 @@ set -euo pipefail
 cd "${0:A:h}/.."
 
 # The pictures of each scene of EngineDemo.
-tour=(header desktop panel limits repos images job macs how pick push menubar look widgets edit colors)
+tour=(header desktop panel limits repos images job macs how pick push menubar look widgets edit colors release)
 paused=(pause)
 attention=(todo)
 empty=(guide)
-all=(icon share $tour $paused $attention $empty)
-alone=(release)
+# Without the picture of the release, which stays as it was on the day of the release.
+all=(icon share ${tour:#release} $paused $attention $empty)
 
 names=($all)
 (( $# == 0 )) || names=("$@")
-known=($all $alone)
+known=($all release)
 unknown=(${names:|known})
 if (( $#unknown )); then
   echo "No picture has the name $unknown. The names are: $known" >&2
@@ -62,11 +62,6 @@ if (( $names[(Ie)share] )); then
   node www/shrink.mjs "$work/share" www/src/images
 fi
 
-if (( $names[(Ie)release] )); then
-  "$gallery" - "$work/release" release >/dev/null
-  node www/shrink.mjs "$work/release" docs/releases
-fi
-
 mkdir -p docs/images "$work/drawn"
 jobs=()
 for scene in tour paused attention empty; do
@@ -84,6 +79,11 @@ for scene in tour paused attention empty; do
   done
 done
 for job in $jobs; do wait $job; done
+if (( $names[(Ie)release] )); then
+  mkdir "$work/release"
+  mv "$work"/drawn/[0-9]*.png "$work/release/"
+  node www/shrink.mjs "$work/release" docs/releases
+fi
 node www/shrink.mjs "$work/drawn" docs/images
 
 # Gallery leaves out what its scene does not have, so look for each file.

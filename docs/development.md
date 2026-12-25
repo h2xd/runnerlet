@@ -151,8 +151,8 @@ Some names do more than draw:
 | `pause` | Shows every kind of pause, with the scene `paused`, or a calm Mac before and in a pause with the scene `calm` |
 | `rule` | Shows which jobs this Mac takes, with the scene `picky` |
 | `setup` | Sets up the scene `empty` step by step, also with a wrong token and a wrong repository, and draws the setup after each step |
-| `readme` | Makes the pictures of the README. `scripts/pictures.sh` runs it with the right data. |
-| `icon`, `release`, `disk-image` | Draw the app icon in every size, the picture of the newest release, and the window of the disk image, without an engine. `scripts/pictures.sh` runs the first two, and `scripts/release.sh` the last. |
+| `readme` | Makes the pictures of the README, and with the name `release` that of the newest release. `scripts/pictures.sh` runs it with the right data. |
+| `icon`, `disk-image` | Draw the app icon in every size, and the window of the disk image, without an engine. `scripts/pictures.sh` runs the first, and `scripts/release.sh` the second. |
 
 Run `scripts/pictures.sh` after a change that shows in the README. It takes about
 half a minute. Names at the end pick some pictures, such as

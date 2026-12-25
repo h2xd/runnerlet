@@ -38,11 +38,12 @@ Done when each line is true in the app of this release. Look at the page or the 
 ### 3. Draw the picture
 
 1. Read the skill `picture-style`. Then change `Release.newest` in
-   `app/Sources/Gallery/Release.swift`: the number, one or two short lines, and a new
+   `app/Sources/Gallery/Release.swift`: the number, and one or two short lines. Put a new
    drawing in the place of `Birth`. The old picture stays in `docs/releases`.
 2. Show one idea, with the white job and its Mac as the characters. Two eyes, like the
-   ports of the Mac, make a job alive. No text apart from the name and the number, no
-   window of the app, and nothing that looks at a brand of others.
+   ports of the Mac, make a job alive. The picture may show one real part of the app that
+   the release is about, whole and on the pale plate, as 0.1.0 does with the panel. No text
+   apart from the name, the number and that part, and nothing that looks like a brand of others.
 3. Run `scripts/pictures.sh release` and look at `docs/releases/<number>.webp`, also at a
    width of 400 points. GitHub shows it that small on a phone.
 
