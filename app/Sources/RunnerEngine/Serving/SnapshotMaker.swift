@@ -1,8 +1,9 @@
 import Foundation
 import RunnerWire
+import Synchronization
 
 /// Puts together everything that the menu bar and the overview show.
-struct SnapshotMaker: Sendable {
+final class SnapshotMaker: Sendable {
     /// The seconds between two readings while no job runs.
     static let idleSampling = 30
     /// An older reading says nothing about now.
@@ -21,6 +22,26 @@ struct SnapshotMaker: Sendable {
     private let timeZone: TimeZone
     private let version: String
     private let machine: MachineInfo
+    private let lastPast = Mutex<Past?>(nil)
+
+    /// All that only changes with a job or with the date. To add it up is most
+    /// of the work, and most snapshots are only about a new reading.
+    private struct Past: Sendable {
+        var changes: Int
+        var repos: [Int64]
+        var today: Date
+        var timeZone: TimeZone
+        var madeAt: Date
+        /// When the first of the jobs becomes too old to count.
+        var end: Date
+
+        var tallies: [Int64: JobTally]
+        var days: [Day]
+        var daysOfRepo: [Int64: [Day]]
+        var recent: [JobRow]
+        var recentOfRepo: [Int64: [JobRow]]
+        var measured: [JobRow]
+    }
 
     init(
         store: Store, scheduler: Scheduler, images: ImageBuilder, alerts: AlertCenter, clock: any EngineClock, version: String,
@@ -61,29 +82,47 @@ struct SnapshotMaker: Sendable {
             if !canStart { needs = .image }
         }
 
-        let tallies = try store.tallies(since: now - .days(Self.statsDays))
-        let (dates, counted) = try jobsPerDay(until: now)
-        let repoStatuses = try repos.map { repo in
+        let past = try past(of: repos.map(\.id), now)
+        let repoStatuses = repos.map { repo in
             RepoStatus(
                 id: repo.id, name: repo.fullName, takesJobs: repo.takesJobs,
-                stats: tallies[repo.id, default: JobTally()].stats(days: Self.statsDays),
-                days: days(dates, counted.filter { $0.repoID == repo.id }),
-                recent: try store.finishedJobs(ofRepo: repo.id, limit: Self.jobsPerRepo).map { $0.job(named: names) })
+                stats: past.tallies[repo.id, default: JobTally()].stats(days: Self.statsDays),
+                days: past.daysOfRepo[repo.id] ?? [],
+                recent: (past.recentOfRepo[repo.id] ?? []).map { $0.job(named: names) })
         }
-        let all = tallies.values.reduce(into: JobTally()) { $0 += $1 }
+        let all = past.tallies.values.reduce(into: JobTally()) { $0 += $1 }
         let settings = try store.runSettings()
 
         return Snapshot(
             now: now, version: version, machine: machine, startedAt: try store.lastStart(), slots: settings.maxVms,
             pause: state.pause, pausePattern: state.pausePattern, draining: state.draining, drainEndsAt: state.drainEndsAt,
             running: try running(state.running, names, now), mac: try macReading(now), history: try history(now),
-            recent: try store.finishedJobs(limit: Self.recentJobs).map { $0.job(named: names) },
-            stats: all.stats(days: Self.statsDays), days: days(dates, counted), repos: repoStatuses, building: building,
-            problems: problems, needs: needs, label: ready?.label, limitsHint: try limitsHint(settings))
+            recent: past.recent.map { $0.job(named: names) },
+            stats: all.stats(days: Self.statsDays), days: past.days, repos: repoStatuses, building: building,
+            problems: problems, needs: needs, label: ready?.label, limitsHint: LimitsHint(after: past.measured, settings, on: machine))
     }
 
-    private func limitsHint(_ settings: RunSettings) throws -> LimitsHint {
-        LimitsHint(after: try store.jobs(JobQuery(measured: true), limit: LimitsHint.wantedJobs), settings, on: machine)
+    private func past(of repos: [Int64], _ now: Date) throws -> Past {
+        // Read first: a job that changes meanwhile only makes the next one new.
+        let changes = try store.jobChanges()
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let today = calendar.startOfDay(for: now)
+        if let last = lastPast.withLock({ $0 }), last.changes == changes, last.repos == repos, last.today == today,
+           last.timeZone == calendar.timeZone, last.madeAt <= now, now < last.end { return last }
+
+        let start = now - .days(Self.statsDays)
+        let (dates, counted) = try jobsPerDay(until: today, calendar)
+        let new = Past(
+            changes: changes, repos: repos, today: today, timeZone: calendar.timeZone, madeAt: now,
+            end: try store.firstStart(since: start).map { $0 + .days(Self.statsDays) } ?? .distantFuture,
+            tallies: try store.tallies(since: start), days: days(dates, counted),
+            daysOfRepo: Dictionary(uniqueKeysWithValues: repos.map { id in (id, days(dates, counted.filter { $0.repoID == id })) }),
+            recent: try store.finishedJobs(limit: Self.recentJobs),
+            recentOfRepo: Dictionary(uniqueKeysWithValues: try repos.map { ($0, try store.finishedJobs(ofRepo: $0, limit: Self.jobsPerRepo)) }),
+            measured: try store.jobs(JobQuery(measured: true), limit: LimitsHint.wantedJobs))
+        lastPast.withLock { $0 = new }
+        return new
     }
 
     private func running(_ vms: [JobVM], _ names: [Int64: String], _ now: Date) throws -> [RunningJob] {
@@ -117,10 +156,7 @@ struct SnapshotMaker: Sendable {
 
     /// The dates of the last days, the oldest first, and the jobs of those
     /// that have any.
-    private func jobsPerDay(until now: Date) throws -> (dates: [String], counted: [RepoDay]) {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
-        let today = calendar.startOfDay(for: now)
+    private func jobsPerDay(until today: Date, _ calendar: Calendar) throws -> (dates: [String], counted: [RepoDay]) {
         let days = (1 - Self.statsDays...0).map { number in
             let start = calendar.date(byAdding: .day, value: number, to: today)!
             return (date: start.formatted(Date.ISO8601FormatStyle(timeZone: timeZone).year().month().day()), start: start)

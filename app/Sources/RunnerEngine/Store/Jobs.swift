@@ -224,6 +224,14 @@ extension Store {
         _ = try use { try $0.run("DELETE FROM jobs WHERE started_at < ? AND finished_at IS NOT NULL", date) }
     }
 
+    /// A number that grows whenever a job starts, changes, ends or is deleted.
+    func jobChanges() throws -> Int { try use { $0.jobChanges } }
+
+    /// When the oldest of the jobs that started since `date` did.
+    func firstStart(since date: Date) throws -> Date? {
+        try use { try $0.row("SELECT started_at FROM jobs WHERE started_at >= ? ORDER BY started_at LIMIT 1", date) { $0[0] } }
+    }
+
     /// The jobs that started since `date`, added up by repository.
     func tallies(since date: Date) throws -> [Int64: JobTally] {
         let rows = try use {

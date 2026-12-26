@@ -46,6 +46,9 @@ scripts/test.sh --filter SchedulerTests
 
 Without a filter it runs the tests of the engine and of the app at the same time.
 
+`SPEED=1 scripts/test.sh --filter SpeedTests` prints how long the engine takes for what it does
+again and again while an app is connected, with 500 and with 20,000 jobs in its history.
+
 ## Demo
 
 `EngineDemo` is the real engine with a made-up GitHub, made-up VMs and two weeks
@@ -145,6 +148,7 @@ Some names do more than draw:
 | Name | What it does |
 |---|---|
 | `walk` | Goes through every page in a window of the smallest size. It fails when a page does not fit into the window or changes its size, and so does every picture of a page. It also fails when the clock of a job has no room for its next digit. |
+| `scroll` | Scrolls through the Overview in windows of many sizes, in about 40 seconds. It fails when the app hangs, and says where. `scroll jobs` does the same for another page. |
 | `memory` | Measures the RAM and CPU of the app, and counts the windows that closed panels leave behind. More than one is a leak. |
 | `coffee-cost` | Measures the cup that shows while no job runs |
 | `small-…` | Draws a page in a window of the smallest size, such as `small-overview` |

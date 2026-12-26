@@ -56,6 +56,7 @@ public final class AppModel {
     public private(set) var hasContainerTool: Bool
     private let findTool: () -> Bool
     let tool: ToolInstaller
+    let updater: AppUpdater
 
     /// How the last click on something like Pause or Stop went, when that is
     /// worth a word. It goes away on its own.
@@ -74,10 +75,14 @@ public final class AppModel {
     /// Ends all processes of the app. The engine goes on.
     @ObservationIgnored public var quit: () -> Void = {}
     @ObservationIgnored var closePanel: () -> Void = {}
+    /// Opens another copy of the app, and ends the other processes of this one.
+    @ObservationIgnored public var restart: @MainActor @Sendable (URL) async throws -> Void = { _ in }
+    /// Ends this process only.
+    @ObservationIgnored public var leave: @MainActor @Sendable () -> Void = {}
 
-    public init(settings: SettingsStore, fleet: Fleet, engine: EngineService, login: LoginItem, version: String, findTool: @escaping () -> Bool = { ContainerTool.isInstalled }, tool: ToolInstaller = ToolInstaller()) {
+    public init(settings: SettingsStore, fleet: Fleet, engine: EngineService, login: LoginItem, version: String, findTool: @escaping () -> Bool = { ContainerTool.isInstalled }, tool: ToolInstaller = ToolInstaller(), updater: AppUpdater = AppUpdater(app: nil)) {
         (self.settings, self.fleet, self.engine, self.login, self.version) = (settings, fleet, engine, login, version)
-        (hasContainerTool, self.findTool, self.tool) = (findTool(), findTool, tool)
+        (hasContainerTool, self.findTool, self.tool, self.updater) = (findTool(), findTool, tool, updater)
         Paint.shared.mode = settings.value.colors
     }
 
@@ -98,7 +103,38 @@ public final class AppModel {
 
     /// Whether work goes on that would stop halfway with this process. macOS
     /// itself stops the runner, so nobody has to wait for that.
-    public var isBusy: Bool { ![nil, .stopping].contains(engine.work) || tool.step != nil }
+    public var isBusy: Bool { ![nil, .stopping].contains(engine.work) || tool.step != nil || ![nil, .look].contains(updater.step) }
+
+    // MARK: New versions of the app
+
+    /// The number of a release that is newer than this app.
+    var newVersion: String? { settings.value.newestVersion.flatMap { AppVersion.isOlder(version, than: $0) ? $0 : nil } }
+
+    /// The other Macs whose app is older than this one, or than the newest
+    /// release. Only their own app can update them.
+    var olderMacs: [(link: MachineLink, version: String)] {
+        let newest = newVersion ?? version
+        return fleet.links.compactMap { link in
+            guard link.machine.route != .thisMac, let its = link.snapshot?.version, AppVersion.isOlder(its, than: newest) else { return nil }
+            return (link, its)
+        }
+    }
+
+    func lookForUpdate() async { if let newest = await updater.look() { settings.value.newestVersion = newest } }
+
+    /// Once a day, while the user wants it. Without a network it says nothing.
+    public func keepLookingForUpdates() async {
+        guard updater.app != nil else { return }
+        while !Task.isCancelled {
+            if settings.value.looksForUpdates {
+                await lookForUpdate()
+                updater.problem = nil
+            }
+            try? await Task.sleep(for: .seconds(86_400), tolerance: .seconds(3600))
+        }
+    }
+
+    func update() { updater.install(over: version, restart: restart, leave: leave) }
 
     /// Returns when this process can end.
     public func finishWork() async { for await isBusy in Observations({ self.isBusy }) where !isBusy { return } }
@@ -111,7 +147,7 @@ public final class AppModel {
 
     func choose(_ link: MachineLink) {
         chosen = link.id
-        if place.job != nil || (!canChangeRunner && Page.runner.contains(place.page)) { go(Place(.overview)) }
+        if place.job != nil || (!canChangeRunner && place.page != .alerts && Page.runner.contains(place.page)) { go(Place(.overview)) }
         if place.repo != nil { go(Place(.jobs)) }
     }
 

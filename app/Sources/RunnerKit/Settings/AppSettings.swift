@@ -13,6 +13,12 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var oldTokens: URL?
     /// The hint for the limits that the user put away, as its `topic`.
     public var hiddenHint: String?
+    /// Whether the app asks GitHub once a day for a new version of itself.
+    public var looksForUpdates = true
+    /// The newest release that the app heard of.
+    public var newestVersion: String?
+    /// The release whose hint in the panel the user put away.
+    public var hiddenVersion: String?
     public init() {}
 
     /// Adds a Mac that this one was invited to. When it is there already, it
@@ -153,6 +159,9 @@ extension AppSettings {
         widgets = from.list(.widgets, or: widgets)
         oldTokens = from.value(.oldTokens, or: oldTokens)
         hiddenHint = from.value(.hiddenHint, or: hiddenHint)
+        looksForUpdates = from.value(.looksForUpdates, or: looksForUpdates)
+        newestVersion = from.value(.newestVersion, or: newestVersion)
+        hiddenVersion = from.value(.hiddenVersion, or: hiddenVersion)
     }
 }
 

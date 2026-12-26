@@ -448,8 +448,8 @@ other one. A Mac with the label `mac` reads `mac-mini` as its image `mini`. `min
 
 ## Messages on your iPhone
 
-They are off until you add an iPhone. On the **Alerts** page, press Add Your
-iPhone…
+They are off until you add an iPhone. On the Mac that runs the jobs, open the
+**Alerts** page and press Add Your iPhone…
 
 1. Point the camera of the iPhone at the code. The Runnerlet page opens in Safari.
 2. Add the page to the Home Screen, open it there and tap Turn On Messages.
@@ -578,14 +578,22 @@ also after a restart, until you start it there again.
 **Start over** with **Erase…** on the General page. It deletes the tokens, moves the
 old settings and history to the Trash, and opens the setup again. The images stay.
 
-**Update:** quit the app with a right click on the menu bar item, drag the
-[new version](https://github.com/h2xd/runnerlet/releases/latest) into Applications and
-choose Replace. macOS can ask you to allow it again. The new engine takes over when no
-job runs. Then press **Allow…** in the app, because the keychain does not know the new
-engine yet. Jobs wait until you do. With a second Mac, update both. If you built the app
-yourself, run `git pull` and `./scripts/install.sh`.
+**Update:** the app asks GitHub once a day for a new version, and says so in the panel and
+on the About page. It downloads and installs nothing before you press **Update** there. Then
+it checks the signature of the download, puts the new app into place and opens it. The new
+engine takes over when no job runs. Then press **Allow…** in the app, because the keychain
+does not know the new engine yet. Jobs wait until you do. If you built the app yourself, run
+`git pull` and `./scripts/install.sh`.
 
-The app does not look for new versions. To hear of them, press **Watch** at the top of
+With a second Mac, press Update on each. The About page of one shows when the other has an
+older version, but cannot update it.
+
+Version 0.1.0 has no Update button. Quit it with a right click on the menu bar item, drag the
+[new version](https://github.com/h2xd/runnerlet/releases/latest) into Applications and choose
+Replace. macOS can ask you to allow it again.
+
+To hear of new versions from GitHub instead, turn off **Look for new versions** on the About
+page. Then press **Watch** at the top of
 the repository, then **Custom**, tick **Releases** and press **Apply**.
 
 **Uninstall** in three steps:
@@ -626,6 +634,8 @@ also deletes all other containers and images that you made with it.
   one, let GitHub [ask you first](#public-repositories).
 - A pattern for jobs is only used to search, never as a command. The app refuses one
   that is too slow. When a search takes too long, the job does not start.
+- The app installs only an update that was signed with the key of this project. Whoever takes
+  over the page on GitHub still cannot send you one.
 - Keep secrets out of the images. Use GitHub Actions secrets.
 - A message to your iPhone is encrypted on the Mac, and only that iPhone can open
   it. What the iPhone hands to the Mac lets it send messages there, nothing else.

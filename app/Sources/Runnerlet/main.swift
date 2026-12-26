@@ -23,8 +23,11 @@ let model = AppModel(
     fleet: Fleet { MachineLink($0, enginePath: devSocket ?? EnginePaths.installed.socket) },
     engine: devSocket == nil ? EngineService(program: Bundle.main.bundleURL.appending(path: "Contents/Helpers/gh-runner")) : EngineService(showing: .on),
     login: devSocket == nil ? LoginItem() : LoginItem(showing: .on),
-    version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev")
+    version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev",
+    updater: AppUpdater(app: devSocket == nil ? Bundle.main.bundleURL : nil))
 model.quit = WindowProcess.quitAll
+model.restart = Moving.restart
+model.leave = { NSApp.terminate(nil) }
 // The first place to show needs to know the Macs already.
 model.fleet.follow(model.settings.value.machines)
 

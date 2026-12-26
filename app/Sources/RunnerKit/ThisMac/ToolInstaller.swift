@@ -192,7 +192,7 @@ struct ToolPackage: Equatable, Sendable {
 }
 
 /// Tells how much of a download is there, once for each percent.
-private final class DownloadWatcher: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+final class DownloadWatcher: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     private let progress: @Sendable (Double) -> Void
     private var observation: NSKeyValueObservation?
     private var last = 0

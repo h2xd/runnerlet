@@ -67,6 +67,8 @@ to open the app. Do you not see it? Open Runnerlet once more, and look again.
 | "GitHub did not hear of it" | The job ended here. Cancel the run on GitHub, where it may still show as running. |
 | "The runner does not answer, so nothing changed" | Press Try Again when the runner is back. The bar at the top of the window says when. |
 | "The runner gave no answer" | It took too long. Look whether the change is there before you try again. |
+| "The signature of the new version is wrong" | The app installed nothing. Try again later. If it stays, report it, and do not open the file by hand. |
+| "The new version is installed, but it did not open" | Quit Runnerlet with a right click on the menu bar item and open it again. |
 | "Start New Version" | The runner is from another version of the app. Press the button. Jobs that run finish first. |
 | Green and red look the same | Pick other colors on the General page. |
 | The page of a job warns that its VM is short of memory | Give each job more RAM on the Limits page. A VM at its limit can freeze. |
@@ -76,6 +78,7 @@ to open the app. Do you not see it? Open Runnerlet once more, and look again.
 
 | What you see | What to do |
 |---|---|
+| There is no Add Your iPhone… on the Alerts page | This Mac only watches. Add the iPhone on the Mac that runs the jobs. |
 | The page shows no Turn On Messages | It runs in Safari. Add it to the Home Screen and open it there. iOS allows messages only then. |
 | The page says that messages are not allowed | Turn them on in Settings, under Notifications and Runnerlet. |
 | Send to Mac does not find the Mac | Turn on Wi-Fi and Bluetooth on both. Or tap Copy, and press Paste in Runnerlet on the Mac. |

@@ -1,6 +1,6 @@
 #!/bin/bash
-# Makes the files of a release in dist/release: Runnerlet.dmg for the number in VERSION,
-# and notes.md for the page on GitHub. It publishes nothing, and prints how to do it.
+# Makes the files of a release in dist/release: Runnerlet.dmg for the number in VERSION with
+# its signature for the updater, and notes.md for the page on GitHub. It publishes nothing, and prints how to do it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION=$(cat VERSION)
@@ -44,7 +44,10 @@ FOUND=$(plutil -extract CFBundleShortVersionString raw "$DISK/Runnerlet.app/Cont
 [ "$FOUND" = "$VERSION" ] || { echo "The app says $FOUND and not $VERSION." >&2; exit 1; }
 unmount
 
-mv -f "$WORK/Runnerlet.dmg" dist/release/
+# The app installs only an update with this signature. macOS asks for the password of the
+# Mac, because the key in the keychain trusts no program.
+"$GALLERY" - "$WORK" sign "$WORK/Runnerlet.dmg"
+mv -f "$WORK/Runnerlet.dmg" "$WORK/Runnerlet.dmg.signature" dist/release/
 mv -f "$WORK/disk-preview.png" dist/release/window.png
 HASH=$(shasum -a 256 dist/release/Runnerlet.dmg | cut -d ' ' -f 1)
 # On GitHub the notes stand alone, so the picture needs its full address, and the title is that of the page.
@@ -53,4 +56,4 @@ printf '\nSHA-256 of `Runnerlet.dmg`: `%s`\n' "$HASH" >> dist/release/notes.md
 TITLE=$(sed -n '1s/^# //p' "$NOTES")
 echo "Made dist/release/Runnerlet.dmg $VERSION ($(du -h dist/release/Runnerlet.dmg | cut -f 1 | tr -d ' '))"
 echo "To publish it, once the tag $TAG is on GitHub:"
-echo "  gh release create $TAG dist/release/Runnerlet.dmg --title \"$TITLE\" --notes-file dist/release/notes.md"
+echo "  gh release create $TAG dist/release/Runnerlet.dmg dist/release/Runnerlet.dmg.signature --title \"$TITLE\" --notes-file dist/release/notes.md"

@@ -15,9 +15,7 @@ enum Moving {
         do {
             await quitOthers()
             let app = try await AppPlace.copy(Bundle.main.bundleURL, to: AppPlace.applications)
-            let how = NSWorkspace.OpenConfiguration()
-            how.createsNewApplicationInstance = true
-            _ = try await NSWorkspace.shared.openApplication(at: app, configuration: how)
+            try await open(app)
         } catch {
             let problem = NSAlert()
             problem.messageText = "Runnerlet could not be moved"
@@ -25,6 +23,19 @@ enum Moving {
             problem.runModal()
         }
         NSApp.terminate(nil)
+    }
+
+    /// After an update, which comes from the window. The new app shows it again.
+    static func restart(_ app: URL) async throws {
+        await quitOthers()
+        try await open(app, WindowProcess.ownArguments + [WindowProcess.updated])
+    }
+
+    private static func open(_ app: URL, _ arguments: [String] = []) async throws {
+        let how = NSWorkspace.OpenConfiguration()
+        how.createsNewApplicationInstance = true
+        how.arguments = arguments
+        _ = try await NSWorkspace.shared.openApplication(at: app, configuration: how)
     }
 
     /// An older copy that still runs keeps its place in the menu bar.

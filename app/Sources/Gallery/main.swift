@@ -65,6 +65,10 @@ Task {
             try saveShare()
             exit(0)
         }
+        if let step = arguments.dropFirst(3).first, ["update-key", "sign"].contains(step) {
+            try step == "sign" ? sign(URL(filePath: arguments[4])) : makeUpdateKey()
+            exit(0)
+        }
         if wanted == ["disk-window"] {
             try DiskWindow.write(to: folder)
             exit(0)
@@ -79,6 +83,10 @@ Task {
         }
         if wanted == ["memory"] {
             try await measure()
+            exit(0)
+        }
+        if wanted.contains("scroll") {
+            for page in Page.allCases where wanted.contains("\(page)") || wanted == ["scroll"] && page == .overview { try await checkScrolling(page, seed: UInt64(UserDefaults.standard.integer(forKey: "seed"))) }
             exit(0)
         }
         if wanted == ["coffee-cost"] {
@@ -146,9 +154,19 @@ Task {
         several.choose(several.fleet.links[0])
         several.go(Place(.machines))
         try await page("page-macs", several)
+        several.choose(several.fleet.links[1])
+        several.go(Place(.alerts))
+        try await page("page-alerts-watching", several)
         several.choose(several.fleet.links[2])
         several.go(Place(.overview))
         try await page("page-offline", several)
+        for (name, step) in [("new", nil), ("download", .download(0.43)), ("none", nil)] as [(String, AppUpdater.Step?)] {
+            let model = model([mine, Machine(route: .ssh("lab"), nickname: "Lab")], updater: AppUpdater(showing: step))
+            model.settings.value.newestVersion = name == "none" ? Release.newest.number : "9.0.0"
+            model.go(Place(.about))
+            try await page("update-\(name)", model)
+            if name == "new" { try await picture("update-panel", size: CGSize(width: panelSize.width, height: 820)) { PanelView(model: model) } }
+        }
         lent: do {
             several.choose(several.fleet.links[0])
             addWidgets(several, varied: false)

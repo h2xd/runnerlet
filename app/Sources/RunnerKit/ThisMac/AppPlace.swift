@@ -28,10 +28,10 @@ public enum AppPlace {
     /// the new one is complete. The user has allowed this very app already, so
     /// the copy does not have to be allowed again.
     public static func copy(
-        _ app: URL, to folder: URL, throwAway: (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
+        _ app: URL, to folder: URL, named name: String? = nil, throwAway: (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
     ) async throws -> URL {
         let files = FileManager.default
-        let place = folder.appending(path: app.lastPathComponent, directoryHint: .isDirectory)
+        let place = folder.appending(path: name ?? app.lastPathComponent, directoryHint: .isDirectory)
         let new = folder.appending(path: ".\(UUID().uuidString).app", directoryHint: .isDirectory)
         try files.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? files.removeItem(at: new) }

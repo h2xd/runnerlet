@@ -65,9 +65,13 @@ extension Store {
         _ = try use { try $0.run("DELETE FROM events WHERE ts < ?", date) }
     }
 
+    /// The engine is the only one that writes. So while no row changed, the
+    /// marks are the same, and nothing has to be read.
     func marks() throws -> StoreMarks {
-        try use {
-            try $0.row("""
+        try use { database in
+            let changes = database.changes
+            if let marks = database.marks, marks.changes == changes { return marks.found }
+            let found = try database.row("""
                 SELECT (SELECT max(id) FROM jobs), (SELECT count(*) FROM jobs WHERE finished_at IS NULL),
                     (SELECT max(finished_at) FROM jobs), (SELECT count(finished_at) FROM jobs),
                     (SELECT max(ts) FROM vm_samples), (SELECT max(ts) FROM host_samples), (SELECT max(id) FROM events)
@@ -76,8 +80,10 @@ extension Store {
                 StoreMarks(
                     newestJob: $0[0], openJobs: $0[1], newestFinish: $0[2], finishedJobs: $0[3], newestVMSample: $0[4],
                     newestHostSample: $0[5], newestEvent: $0[6])
-            }
-        }.found()
+            }.found()
+            database.marks = (changes, found)
+            return found
+        }
     }
 
     func alertState(_ key: String) throws -> AlertState {

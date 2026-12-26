@@ -47,16 +47,19 @@ struct NoticesTile: View {
     }
 }
 
-/// Limits that fit better. It only stands there, and goes when the user says so.
+/// Limits that fit better, or a new version. It only stands there, and goes
+/// when the user says so.
 struct HintTile: View {
     let title: String
     let detail: String
+    var help = "Show the limits"
+    var putAway = "Hide this hint until the limits change"
     let open: () -> Void
     let hide: () -> Void
     @State private var isPointed = false
 
     var body: some View {
-        TileButton("Show the limits", action: open) {
+        TileButton(help, action: open) {
             Tile {
                 HStack(spacing: 9) {
                     Image(systemName: Icon.hint.symbol).font(.system(size: 14)).foregroundStyle(.secondary).frame(width: 24).accessibilityLabel("Hint")
@@ -73,7 +76,7 @@ struct HintTile: View {
             if isPointed {
                 Button("Hide this hint", systemImage: "xmark", action: hide)
                     .labelStyle(.iconOnly).font(.system(size: 9, weight: .bold)).buttonStyle(.bordered).buttonBorderShape(.circle).controlSize(.small)
-                    .padding(.trailing, 12).help("Hide this hint until the limits change")
+                    .padding(.trailing, 12).help(putAway)
                     .transition(.scale(0.6).combined(with: .opacity))
             }
         }

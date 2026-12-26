@@ -5,6 +5,8 @@ import SwiftUI
 struct Nest: View {
     /// Half the length of the Mac, like that of `MacWithJobs`.
     var scale: CGFloat
+    /// Whether the job is out, and only its shell is there.
+    var isEmpty = false
 
     var body: some View {
         let unit = scale / 244, height = MacWithJobs.height
@@ -16,7 +18,7 @@ struct Nest: View {
                 Canvas { context, _ in
                     // The rim in front hides the shell, the one behind does not.
                     context.clip(to: Path(hole).union(Path(eye.block(1.12, 0.2, from: height, to: 3))))
-                    Hatchling(eye: eye).draw(context)
+                    Hatchling(eye: eye, isOut: isEmpty).draw(context)
                 }
             }
             MacPorts(eye: eye, height: height, ports: MacWithJobs.ports)
@@ -28,9 +30,9 @@ struct Nest: View {
 /// A job that looks out of its broken shell.
 private struct Hatchling {
     let eye: Eye
+    let isOut: Bool
     private let ground = MacWithJobs.ground, top: CGFloat = 1.44, thickness: CGFloat = 0.035
     private var shell: SoftBlock { SoftBlock(eye: eye, half: 0.54, light: Color(0xDCEAFF), middle: Color(0xB5D2FF), dark: Color(0x7DAEFB)) }
-    private var job: SoftBlock { SoftBlock(eye: eye, half: 0.486, light: Color(0xE8F1FF), middle: Color(0xCFE1FF), dark: Color(0x9CC2FF)) }
 
     func draw(_ context: GraphicsContext) {
         context.drawLayer { shadow in
@@ -43,11 +45,7 @@ private struct Hatchling {
         context.fill(inside, with: .linearGradient(
             Gradient(colors: [Color(0x3F84F2), Color(0x1D5FDB)]), startPoint: CGPoint(x: 0, y: box.minY), endPoint: CGPoint(x: 0, y: box.maxY)))
         drawEdge(context, .back)
-        job.drawWall(context, from: 0.2) { _ in top - 0.045 }
-        job.drawTop(context, height: top, round: 0.065)
-        for x in [-0.092, 0.178] {
-            context.fill(job.onFace(CGSize(width: 0.108, height: 0.216), x: x, height: 1.16), with: .color(Color(0x1C6DF2)))
-        }
+        if !isOut { SoftBlock.job(eye).drawJob(context, from: 0.2, to: top) }
         shell.drawWall(context, from: 0.2, to: crack)
         drawEdge(context, .front)
     }
@@ -76,6 +74,29 @@ private struct Hatchling {
     }
 }
 
+/// The same job on its feet. The middle of the eye is the ground below it.
+struct Walker {
+    let eye: Eye
+
+    func draw(_ context: GraphicsContext) {
+        context.drawLayer { shadow in
+            shadow.addFilter(.blur(radius: eye.scale * 0.09))
+            shadow.fill(Path(eye.square(1.05, 0.3, x: 0.05, z: 0.05, height: 0)), with: .color(Color(0x00226E, 0.45)))
+        }
+        // One foot is on the ground in front, the other one just leaves it.
+        foot(context, x: 0.23, z: 0.3, height: 0.05)
+        foot(context, x: -0.2, z: 0.44, height: 0)
+        SoftBlock.job(eye).drawJob(context, from: 0.3, to: 1.34)
+    }
+
+    private func foot(_ context: GraphicsContext, x: CGFloat, z: CGFloat, height: CGFloat) {
+        let place = Eye(scale: eye.scale, center: eye.point(x: x, z: z, height: height))
+        let foot = SoftBlock(eye: place, half: 0.15, light: Color(0xDCEAFF), middle: Color(0xB5D2FF), dark: Color(0x7DAEFB))
+        foot.drawWall(context, from: 0) { _ in 0.14 }
+        foot.drawTop(context, height: 0.2, round: 0.06)
+    }
+}
+
 /// A block with round corners and a soft upper edge, in the middle of a Mac.
 private struct SoftBlock {
     let eye: Eye
@@ -99,6 +120,20 @@ private struct SoftBlock {
             let turn = start + CGFloat(step) / 720, (x, z) = (cos(turn * 2 * .pi), sin(turn * 2 * .pi))
             let reach = (half - inset) / pow(pow(abs(x), Self.squareness) + pow(abs(z), Self.squareness), 1 / Self.squareness)
             return eye.point(x: x * reach, z: z * reach, height: height(turn))
+        }
+    }
+
+    /// The body of a job that is alive.
+    static func job(_ eye: Eye) -> SoftBlock {
+        SoftBlock(eye: eye, half: 0.486, light: Color(0xE8F1FF), middle: Color(0xCFE1FF), dark: Color(0x9CC2FF))
+    }
+
+    /// With two eyes, like the ports of the Mac.
+    func drawJob(_ context: GraphicsContext, from low: CGFloat, to top: CGFloat) {
+        drawWall(context, from: low) { _ in top - 0.045 }
+        drawTop(context, height: top, round: 0.065)
+        for x in [-0.092, 0.178] {
+            context.fill(onFace(CGSize(width: 0.108, height: 0.216), x: x, height: top - 0.28), with: .color(Color(0x1C6DF2)))
         }
     }
 

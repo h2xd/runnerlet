@@ -17,6 +17,12 @@ struct SQLiteError: Error, CustomStringConvertible {
 final class Database {
     let handle: OpaquePointer
     private var compiled: [String: OpaquePointer] = [:]
+    /// Counts up with every row of the table `jobs` that changes.
+    private(set) var jobChanges = 0
+    /// What the store looks at every 2 seconds, and how many rows had changed
+    /// in the whole file by then.
+    var marks: (changes: Int64, found: StoreMarks)?
+    var changes: Int64 { sqlite3_total_changes64(handle) }
 
     init(path: String, mustExist: Bool = false) throws {
         var opened: OpaquePointer?
@@ -29,6 +35,11 @@ final class Database {
             throw SQLiteError(code: code, description: "\(path): \(String(cString: sqlite3_errmsg(opened)))")
         }
         sqlite3_busy_timeout(handle, 5000)
+        // SQLite calls this from inside of a statement of this very database.
+        sqlite3_update_hook(handle, { me, _, _, table, _ in
+            guard let me, let table, strcmp(table, "jobs") == 0 else { return }
+            Unmanaged<Database>.fromOpaque(me).takeUnretainedValue().jobChanges += 1
+        }, Unmanaged.passUnretained(self).toOpaque())
     }
 
     deinit {

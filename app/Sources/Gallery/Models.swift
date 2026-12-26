@@ -6,7 +6,7 @@ import SwiftUI
 
 // The app with made-up Macs and widgets.
 
-func model(_ machines: [Machine], engine: EngineService.State = .on, hasTool: Bool = true, tool: ToolInstaller = ToolInstaller()) -> AppModel {
+func model(_ machines: [Machine], engine: EngineService.State = .on, hasTool: Bool = true, tool: ToolInstaller = ToolInstaller(), updater: AppUpdater = AppUpdater(showing: nil)) -> AppModel {
     let defaults = UserDefaults(suiteName: suite)!
     defaults.removePersistentDomain(forName: suite)
     let settings = SettingsStore(defaults: defaults)
@@ -19,7 +19,7 @@ func model(_ machines: [Machine], engine: EngineService.State = .on, hasTool: Bo
         }
     }
     fleet.follow(machines)
-    let model = AppModel(settings: settings, fleet: fleet, engine: EngineService(showing: engine), login: LoginItem(showing: .on), version: Release.newest.number, findTool: { hasTool }, tool: tool)
+    let model = AppModel(settings: settings, fleet: fleet, engine: EngineService(showing: engine), login: LoginItem(showing: .on), version: Release.newest.number, findTool: { hasTool }, tool: tool, updater: updater)
     return model
 }
 

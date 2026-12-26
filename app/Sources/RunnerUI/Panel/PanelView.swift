@@ -22,6 +22,14 @@ public struct PanelView: View {
         ScrollView {
             GlassEffectContainer(spacing: Self.gap) {
                 VStack(spacing: Self.gap) {
+                    if let version = model.newVersion, model.settings.value.hiddenVersion != version {
+                        HintTile(title: "Runnerlet \(version) is here", detail: "It installs when you say so.", help: "Show the new version", putAway: "Hide this until the next version") {
+                            model.open(Place(.about))
+                        } hide: {
+                            withAnimation(.smooth) { model.settings.value.hiddenVersion = version }
+                        }
+                        .transition(.opacity)
+                    }
                     if links.isEmpty { NoMacTile(model: model) }
                     ForEach(links) { link in
                         MachineTiles(

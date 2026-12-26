@@ -66,7 +66,7 @@ private struct Sidebar: View {
     var body: some View {
         List(selection: Binding(get: { model.place.page }, set: { if let page = $0 { model.go(Place(page)) } })) {
             Section { rows(Page.watching) }
-            if model.canChangeRunner { Section("Runner") { rows(Page.runner) } }
+            if model.canChangeRunner { Section("Runner") { rows(Page.runner) } } else if model.link != nil { Section("Runner") { rows([.alerts]) } }
             Section("App") { rows(Page.app) }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -189,7 +189,7 @@ private struct PageView: View {
         case .images: ImagesPage(link: link)
         case .limits: LimitsPage(link: link)
         case .pause: PausePage(link: link, model: model)
-        case .alerts: AlertsPage(link: link, model: model)
+        case .alerts: if model.canChangeRunner { AlertsPage(link: link, model: model) } else { AlertsElsewhere(name: link.name) }
         default: EmptyView()
         }
     }

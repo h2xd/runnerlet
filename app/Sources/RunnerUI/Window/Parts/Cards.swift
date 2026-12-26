@@ -63,6 +63,7 @@ struct Rows<Content: View>: View {
     /// Where the words of a row begin, behind its icon.
     var indent: CGFloat = 0
     /// For a list without an end. It guesses the height of what is out of sight, so the page may jump a little.
+    /// Not below other cards: on the Overview, the guesses never settled at some sizes of the window, and the app hung.
     var isLong = false
     @ViewBuilder var content: Content
 

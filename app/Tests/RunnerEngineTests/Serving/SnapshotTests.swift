@@ -71,6 +71,39 @@ import Testing
         #expect(snapshot.running.first?.memUsedBytes == 0 && snapshot.running.first?.memWarning == false)
     }
 
+    /// The sums are kept until a job changes, so each kind of change has to
+    /// reach the next snapshot.
+    @Test func theSumsFollowTheJobs() async throws {
+        let (app, web) = (try rig.repo("app"), try rig.repo("web"))
+        #expect(try await snapshot().stats.total == 0)
+        let id = try rig.store.startJob(
+            NewJob(githubID: 1, repoID: app, runID: 7, workflow: "CI", branch: "main", vm: "a", image: "node"), at: rig.clock.now)
+        #expect(try await snapshot().stats.running == 1)
+        try rig.store.finishJob(id, at: rig.clock.now + 5, "success")
+        var now = try await snapshot()
+        #expect(now.stats.success == 1 && now.stats.running == 0 && now.recent.map(\.id) == [id] && now.days.last?.success == 1)
+        try rig.store.correctJob(id, endedAt: rig.clock.now + 5, "failure")
+        now = try await snapshot()
+        #expect(now.stats.failure == 1 && now.stats.success == 0 && now.repos.first { $0.id == app }?.stats.failure == 1)
+        _ = try rig.job(web, ago: .hours(1), "success")
+        #expect(try await snapshot().stats.total == 2)
+        try rig.store.deleteRepo(app)
+        now = try await snapshot()
+        #expect(now.stats.total == 1 && now.repos.map(\.id) == [web] && !now.recent.contains { $0.id == id })
+    }
+
+    /// Nothing changes but the time.
+    @Test func theSumsFollowTheDate() async throws {
+        let app = try rig.repo("app")
+        _ = try rig.job(app, ago: .days(13), "success")
+        _ = try rig.job(app, ago: .minutes(10), "success")
+        #expect(try await snapshot().stats.total == 2)
+        let today = try await snapshot().days.last?.date
+        await rig.clock.advance(by: .days(1) + .hours(1))
+        let later = try await snapshot()
+        #expect(later.stats.total == 1 && later.days.last?.date != today && later.days.last?.success == 0)
+    }
+
     @Test func aPauseShows() async throws {
         #expect(try await snapshot().pause == nil)
         let end = rig.clock.now + .hours(1)

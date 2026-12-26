@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Version 0.1.0, the first public release. December 2026. |
+| Status | Version 0.2.0. December 2026. |
 | Host | A Mac with Apple silicon and macOS 26 or newer. A second Mac can watch it. |
 | Related | [README](../README.md) for setup and use. [Development](development.md) for tests and pictures. [The engine](engine.md) for its parts, its rules and the messages. |
 
@@ -237,6 +237,9 @@ F-30, F-31 and F-74 share one switch, and so do F-33 and F-34. Each message repe
 | F-75 | After an update, the keychain does not know the new engine. The app then asks for a click on Allow…, and macOS asks for the password once for each token. No dialog comes up without a click. |
 | F-76 | When Apple's container tool is missing, the app installs it after a click: it gets the installer of the version it was made with from Apple's releases, checks its hash and the signature of Apple, runs it, turns off Rosetta for builds when Apple's tool has no settings yet, and starts the service. macOS asks for the admin password. The app never updates the tool on its own. A tool whose answers it cannot read is a problem of its own, with its own way out. |
 | F-92 | After a restart of the Mac, Apple's service is off. The engine starts it, once, when it starts itself. |
+| F-94 | The app asks GitHub once a day for the newest release, and shows a newer one in the panel and on the About page. The user can turn this off. |
+| F-95 | Update on the About page downloads the release, checks it, replaces the app and opens it again. Nothing is downloaded before the click. A failed check changes nothing. |
+| F-96 | An update needs a signature from the key of the project, the same bundle ID, the number of its release, a higher number than the app has, and a macOS that can run it. |
 | F-93 | When the app is gone for five minutes, the engine takes no more jobs, waits for the running ones, and takes its LaunchAgent away. |
 
 ### Second Mac
@@ -253,6 +256,7 @@ F-30, F-31 and F-74 share one switch, and so do F-33 and F-34. Each message repe
 | F-82 | A Mac can also be added with an address and an SSH key that the owner has already. |
 | F-51 | The app tries a new Mac before it adds it. When it cannot connect, it says why and what to do (F-57). |
 | F-52 | A lost link comes back by itself. The app tries again after 1 second, then more slowly, up to 60 seconds. It tries at once after the Mac wakes up and when the panel opens. |
+| F-97 | The About page shows each watched Mac with an older version. It gets no right to update that Mac. |
 | F-53 | Two versions that do not understand each other say which one needs an update. |
 
 ## Non-functional requirements
@@ -307,6 +311,7 @@ F-30, F-31 and F-74 share one switch, and so do F-33 and F-34. Each message repe
 | The app gets the container tool itself, with the installer that Apple signed. | One click instead of a download by hand. Root checks the hash of its own copy, so no other app can swap the file. |
 | Faster sampling while a VM runs. | A job lasts 30 to 40 seconds. A 30-second pace gave one reading and a CPU value of 0. |
 | Stuck worker needs memory and CPU. | A VM with full file cache but an idle CPU is not frozen. The two frozen jobs showed 99 % memory and 200 % CPU. |
+| Updates are signed with a key of the project. | There is no certificate from Apple that could vouch for them. The private key is in the keychain of the Mac that makes the releases. If it is lost, everybody has to install one version by hand. |
 | Quiet alerts by default. | Every restart sent 4 messages, and 17 messages came in one day. The owner asked for important messages only. |
 | 2 GiB is the least for a job that builds a web project. | 5 typechecks in parallel peak at about 800 MB. With the runner and the OS, a 1 GiB VM thrashes and freezes. |
 

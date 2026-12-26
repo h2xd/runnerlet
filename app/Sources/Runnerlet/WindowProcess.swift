@@ -6,6 +6,8 @@ import RunnerUI
 /// So the process in the menu bar stays small.
 enum WindowProcess {
     static let flag = "--window"
+    /// The app was just updated, and shows its new version.
+    static let updated = "--updated"
     private static let show = Notification.Name("local.gh-runner.show")
     private static var running: NSRunningApplication?
     /// What the process shows first, while it starts.
@@ -26,7 +28,7 @@ enum WindowProcess {
         opening = destination
         let how = NSWorkspace.OpenConfiguration()
         how.createsNewApplicationInstance = true
-        how.arguments = [flag, words] + CommandLine.arguments.dropFirst()
+        how.arguments = [flag, words] + ownArguments
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: how) { opened, _ in
             Task { @MainActor in
                 let waiting = next == opening ? nil : next
@@ -34,6 +36,15 @@ enum WindowProcess {
                 if let waiting { open(waiting) }
             }
         }
+    }
+
+    // MARK: In both, on the way to the next process
+
+    /// What this app was started with, without the parts for one process only.
+    static var ownArguments: [String] {
+        var arguments = Array(CommandLine.arguments.dropFirst())
+        if let flag = arguments.firstIndex(of: flag) { arguments.removeSubrange(flag..<min(flag + 2, arguments.endIndex)) }
+        return arguments.filter { $0 != updated }
     }
 
     // MARK: In the window process

@@ -16,9 +16,7 @@ struct AboutPage: View {
                 }
                 .frame(maxWidth: .infinity).padding(.vertical, 18)
             }
-            Section {
-                LinkRow(title: "What’s New", detail: "What this version brings, and newer ones.", url: GitHubPage.release(model.version))
-            }
+            UpdateSection(model: model)
             Section {
                 PublicNote(isPlain: true).padding(.vertical, 4)
             }

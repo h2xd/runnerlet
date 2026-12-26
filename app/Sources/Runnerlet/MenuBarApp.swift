@@ -20,7 +20,8 @@ final class MenuBarApp: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         item = StatusItem(model: model)
-        tasks = [Task { await setUp() }, Task { await updateEngine() }]
+        tasks = [Task { await setUp() }, Task { await updateEngine() }, Task { await model.keepLookingForUpdates() }]
+        if CommandLine.arguments.contains(WindowProcess.updated) { model.open(Place(.about)) }
     }
 
     /// The user opened the app again, for example with Spotlight.

@@ -85,7 +85,7 @@ struct JobsPageView: View {
                     if jobs.isEmpty {
                         nothing.frame(minHeight: 340)
                     } else {
-                        JobList(jobs: jobs, link: link, model: model)
+                        JobList(jobs: jobs, link: link, model: model, isLong: true)
                     }
                     if older.isEmpty ? page.more : hasMore, let last = jobs.last {
                         ActionButton(title: "Show Older Jobs") {
@@ -127,9 +127,10 @@ struct JobList: View {
     let jobs: [Job]
     let link: MachineLink
     let model: AppModel
+    var isLong = false
 
     var body: some View {
-        Rows(indent: 32, isLong: true) { ForEach(jobs) { job in JobRow(job: job, result: link.known(job.result)) { model.go(Place(.jobs, job: job.id, repo: model.place.repo)) } } }
+        Rows(indent: 32, isLong: isLong) { ForEach(jobs) { job in JobRow(job: job, result: link.known(job.result)) { model.go(Place(.jobs, job: job.id, repo: model.place.repo)) } } }
     }
 }
 

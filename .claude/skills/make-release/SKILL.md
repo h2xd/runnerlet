@@ -39,10 +39,10 @@ Done when each line is true in the app of this release. Look at the page or the 
 
 1. Read the skill `picture-style`. Then change `Release.newest` in
    `app/Sources/Gallery/Release.swift`: the number, and one or two short lines. Put a new
-   drawing in the place of `Birth`. The old picture stays in `docs/releases`.
+   drawing in the place of the last one. The old picture stays in `docs/releases`.
 2. Show one idea, with the white job and its Mac as the characters. Two eyes, like the
    ports of the Mac, make a job alive. The picture may show one real part of the app that
-   the release is about, whole and on the pale plate, as 0.1.0 does with the panel. No text
+   the release is about, whole and on the pale plate, as 0.1.0 did with the panel. No text
    apart from the name, the number and that part, and nothing that looks like a brand of others.
 3. Run `scripts/pictures.sh release` and look at `docs/releases/<number>.webp`, also at a
    width of 400 points. GitHub shows it that small on a phone.
@@ -54,8 +54,10 @@ Done when the idea is clear at 400 points without the title, and nothing touches
 1. Run `scripts/test.sh`. One test checks that the notes and the picture for `VERSION` exist.
 2. When views changed, use the skill `regenerate-pictures`, and `regenerate-film` when the
    film shows them.
-3. Run `scripts/release.sh`. It makes `dist/release/Runnerlet.dmg` and `notes.md`, and looks
-   at the finished file. The website links to exactly this name.
+3. Run `scripts/release.sh`. It makes `dist/release/Runnerlet.dmg`, its signature and `notes.md`,
+   and looks at the finished file. macOS asks the user for the password of the Mac, because the
+   signature needs the key “Runnerlet update key” from the login keychain. The app refuses an
+   update without the signature. The website links to exactly this name.
 4. Look at `dist/release/window.png`. It shows the window of the disk image with the icons and
    names of Finder. The names are black, so they have to be on the white card. The drawing is
    `DiskImageArt.swift`, and `DiskWindow.swift` tells Finder the places.
@@ -82,7 +84,7 @@ repository on GitHub". Without them the website does not publish and some links 
 1. Commit, tag `v<number>`, and push both. The picture in the notes comes from the tag.
 2. Run the command that `release.sh` printed. A pre-release does not count for the download
    link of the website, so make it a normal one.
-3. Open the page of the release. The picture shows, and the download has the SHA-256 that
+3. Open the page of the release. `Runnerlet.dmg.signature` is there next to `Runnerlet.dmg`. The picture shows, and the download has the SHA-256 that
    stands below the notes.
 4. The push to `main` also publishes the website, with the workflow `website.yml`. Open the
    website and press its download button once.
@@ -94,6 +96,7 @@ ends with 200.
 
 - Make the files again after every change, also after a small one.
 - Keep the old notes and pictures as they are.
+- Keep the update key. With another one, no app that is out there takes an update any more.
 
 ## Don't
 

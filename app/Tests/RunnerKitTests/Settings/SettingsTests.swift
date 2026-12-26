@@ -46,6 +46,7 @@ private let mac = #"{"id":"11111111-1111-1111-1111-111111111111","route":{"ssh":
         (chosen.widgets[0].chart, chosen.widgets[0].inMenuBar) = (.days, true)
         chosen.oldTokens = URL(filePath: "/old/data", directoryHint: .isDirectory)
         chosen.hiddenHint = "memory 4096 less"
+        (chosen.looksForUpdates, chosen.newestVersion, chosen.hiddenVersion) = (false, "0.3.0", "0.2.0")
         chosen.colors = .blueYellow
         store.value = chosen
         #expect(SettingsStore(defaults: defaults).value == chosen)

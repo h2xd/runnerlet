@@ -67,7 +67,7 @@ struct AlertsPage: View {
     private var offer: some View {
         EmptyPage(
             title: "Hear about problems on your iPhone",
-            detail: "If you like, a message comes when a token expires, a job is in trouble or an image build fails. You choose which. There is no other app or account to set up."
+            detail: "If you like, a message comes when a token expires, a job is in trouble or an image build fails. You choose which. A test shows that it works. There is no other app or account to set up."
         ) {
             IconTile(icon: .phone, size: 56)
         } actions: {
@@ -111,5 +111,21 @@ struct AlertsPage: View {
             isRemoving = nil
             version += 1
         }
+    }
+}
+
+/// On a Mac that only watches. The messages come from the Mac that runs the
+/// jobs, and only that one can add a phone.
+struct AlertsElsewhere: View {
+    let name: String
+
+    var body: some View {
+        EmptyPage(
+            title: "Add your iPhone on \(name)",
+            detail: "Messages come from the Mac that runs the jobs. Open Runnerlet on \(name), and add it on the Alerts page. Send Test on the same page shows that it works."
+        ) {
+            IconTile(icon: .phone, size: 56)
+        } actions: {}
+        .wholePage()
     }
 }
